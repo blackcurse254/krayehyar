@@ -71,7 +71,7 @@ export function QrCardPreview({
       }`}
     >
       {/* Amber Top Header */}
-      <div className="bg-amber-500 text-slate-950 px-5 py-4 text-center">
+      <div className="bg-slate-950 text-amber-400 px-5 py-4 text-center">
         <div className="text-2xl font-extrabold tracking-tight">کرایه‌چی</div>
         <div className="text-xs font-semibold opacity-90 mt-0.5">پرداخت آسان‌تر، سفر راحت‌تر</div>
       </div>
@@ -93,7 +93,7 @@ export function QrCardPreview({
         {/* Generous White Quiet Zone */}
         <div
           className={`mx-auto w-52 h-52 p-4 bg-white rounded-xl border-2 flex items-center justify-center ${
-            isNavy ? 'border-amber-400' : 'border-slate-900'
+            'border-amber-500'
           }`}
         >
           {imgSrc ? (
