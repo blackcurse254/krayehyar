@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { PublicLayout, type AppRoute } from './components/Layout';
 import type {
   AdminUserItem,
@@ -8,11 +8,13 @@ import type {
   SystemSettingsMap,
   UserSummary,
 } from './lib/types';
-import { AdminPanel } from './pages/AdminPanel';
-import { AuthPage } from './pages/AuthPages';
-import { DriverPanel } from './pages/DriverPanel';
-import { LandingPage } from './pages/LandingPage';
-import { GuidePage, PrivacyPage, TermsPage } from './pages/StaticPages';
+const AdminPanel = lazy(() => import('./pages/AdminPanel').then((module) => ({ default: module.AdminPanel })));
+const AuthPage = lazy(() => import('./pages/AuthPages').then((module) => ({ default: module.AuthPage })));
+const DriverPanel = lazy(() => import('./pages/DriverPanel').then((module) => ({ default: module.DriverPanel })));
+const LandingPage = lazy(() => import('./pages/LandingPage').then((module) => ({ default: module.LandingPage })));
+const GuidePage = lazy(() => import('./pages/StaticPages').then((module) => ({ default: module.GuidePage })));
+const TermsPage = lazy(() => import('./pages/StaticPages').then((module) => ({ default: module.TermsPage })));
+const PrivacyPage = lazy(() => import('./pages/StaticPages').then((module) => ({ default: module.PrivacyPage }));
 import { apiFetch } from './utils/api';
 
 function parseRouteFromHash(): AppRoute {
@@ -25,6 +27,14 @@ function parseRouteFromHash(): AppRoute {
   if (hash === '/driver') return '/driver';
   if (hash === '/admin') return '/admin';
   return '/';
+}
+
+function PageLoading() {
+  return (
+    <div role="status" className="min-h-[40vh] flex items-center justify-center text-sm text-slate-600">
+      در حال بارگذاری صفحه...
+    </div>
+  );
 }
 
 const DEFAULT_SETTINGS: SystemSettingsMap = {
@@ -139,7 +149,8 @@ export default function App() {
 
   if (route === '/admin') {
     return (
-      <AdminPanel
+      <Suspense fallback={<PageLoading />}>
+        <AdminPanel
         user={user}
         adminUser={adminUser}
         bootstrapStatus={bootstrapStatus}
@@ -147,8 +158,9 @@ export default function App() {
         onRefreshPublicData={loadPublicData}
         onAuthenticated={handleAuthenticated}
         onNavigate={navigate}
-        onLogout={handleLogout}
-      />
+          onLogout={handleLogout}
+        />
+      </Suspense>
     );
   }
 
@@ -156,30 +168,35 @@ export default function App() {
     if (!user || user.role !== 'driver') {
       return (
         <PublicLayout currentRoute="/login" onNavigate={navigate} user={user}>
-          <AuthPage
+          <Suspense fallback={<PageLoading />}>
+            <AuthPage
             mode="login"
             registrationOpen={settings.registrationOpen}
             onNavigate={navigate}
-            onAuthenticated={handleAuthenticated}
-          />
+              onAuthenticated={handleAuthenticated}
+            />
+          </Suspense>
         </PublicLayout>
       );
     }
     return (
-      <DriverPanel
+      <Suspense fallback={<PageLoading />}>
+        <DriverPanel
         user={user}
         initialDriver={driver}
         cities={cities}
         maxQrSizeKb={settings.maxQrSizeKb}
         maintenanceMode={settings.maintenanceMode}
         onNavigate={navigate}
-        onLogout={handleLogout}
-      />
+          onLogout={handleLogout}
+        />
+      </Suspense>
     );
   }
 
   return (
     <PublicLayout currentRoute={route} onNavigate={navigate} user={user}>
+      <Suspense fallback={<PageLoading />}>
       {settings.maintenanceMode ? (
         <div
           role="status"
@@ -210,6 +227,7 @@ export default function App() {
       {route === '/' ? (
         <LandingPage cities={cities} settings={settings} onNavigate={navigate} />
       ) : null}
+      </Suspense>
     </PublicLayout>
   );
 }
