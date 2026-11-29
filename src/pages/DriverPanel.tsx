@@ -1289,7 +1289,7 @@ export function DriverPanel({
                       <button
                         type="button"
                         data-testid="download-pdf-a6-btn"
-                        disabled={Boolean(downloadingVariant)}
+                        disabled={Boolean(downloadingVariant) || !paymentQrPayload}
                         aria-busy={downloadingVariant === 'a6_print'}
                         onClick={() => handleCardDownload('a6_print')}
                         className="px-4 py-3 min-h-[44px] rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
@@ -1304,7 +1304,7 @@ export function DriverPanel({
                       <button
                         type="button"
                         data-testid="download-pdf-a5-btn"
-                        disabled={Boolean(downloadingVariant)}
+                        disabled={Boolean(downloadingVariant) || !paymentQrPayload}
                         aria-busy={downloadingVariant === 'a5_print_sheet'}
                         onClick={() => handleCardDownload('a5_print_sheet')}
                         className="px-4 py-3 min-h-[44px] rounded-xl border border-slate-300 bg-white text-slate-900 font-bold text-xs hover:bg-slate-50 disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
@@ -1319,7 +1319,7 @@ export function DriverPanel({
                       <button
                         type="button"
                         data-testid="download-png-hd-btn"
-                        disabled={Boolean(downloadingVariant)}
+                        disabled={Boolean(downloadingVariant) || !paymentQrPayload}
                         aria-busy={downloadingVariant === 'high_res_png'}
                         onClick={() => handleCardDownload('high_res_png')}
                         className="px-4 py-3 min-h-[44px] rounded-xl bg-amber-500 text-slate-950 font-bold text-xs hover:bg-amber-400 disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
@@ -1334,7 +1334,7 @@ export function DriverPanel({
                       <button
                         type="button"
                         data-testid="download-png-mobile-btn"
-                        disabled={Boolean(downloadingVariant)}
+                        disabled={Boolean(downloadingVariant) || !paymentQrPayload}
                         aria-busy={downloadingVariant === 'mobile_card'}
                         onClick={() => handleCardDownload('mobile_card')}
                         className="px-4 py-3 min-h-[44px] rounded-xl border border-slate-300 bg-white text-slate-800 font-semibold text-xs hover:bg-slate-50 disabled:opacity-60 disabled:cursor-wait flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
