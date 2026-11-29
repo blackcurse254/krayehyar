@@ -2,6 +2,18 @@ import QRCode from 'qrcode';
 import { jsPDF } from 'jspdf';
 import { decodeRgbaQr, type QrBounds } from '../lib/qrDecode';
 
+export function isPaymentQrPayloadMatch(paymentLink: string | null | undefined, decodedPayload: string | null | undefined): boolean {
+  if (!paymentLink || !decodedPayload) return false;
+  try {
+    const paymentUrl = new URL(paymentLink.trim());
+    const qrUrl = new URL(decodedPayload.trim());
+    if (paymentUrl.protocol !== 'https:' || qrUrl.protocol !== 'https:') return false;
+    return paymentUrl.toString().replace(/\\/+$/, '') === qrUrl.toString().replace(/\\/+$/, '');
+  } catch {
+    return false;
+  }
+}
+
 export interface DecodedQrFileResult {
   dataUrl: string;
   decodedPayload: string | null;
@@ -140,7 +152,6 @@ export interface CardRenderOptions {
   subtitle: string;
   plateNumber?: string | null;
   theme: 'navy_gold' | 'light_contrast';
-  qrImageSrc?: string | null;
   qrPayloadFallback?: string | null;
   variant: 'high_res_png' | 'mobile_card' | 'a6_print' | 'a5_print_sheet';
 }
@@ -153,6 +164,60 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
     img.onerror = () => reject(new Error('تصویر QR بارگذاری نشد.'));
     img.src = src;
   });
+}
+
+export async function createBrandedQrDataUrl(payload: string, width = 640): Promise<string> {
+  const value = payload.trim();
+  if (!value) throw new Error('لینک پرداخت معتبر برای ساخت QR اختصاصی موجود نیست.');
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw new Error('محتوای QR باید یک نشانی اینترنتی معتبر باشد.');
+  }
+  if (parsed.protocol !== 'https:') {
+    throw new Error('برای ساخت QR پرداخت، لینک باید از HTTPS استفاده کند.');
+  }
+
+  const qrUrl = await QRCode.toDataURL(value, {
+    width,
+    margin: 4,
+    errorCorrectionLevel: 'H',
+    color: { dark: '#111111', light: '#FFFFFF' },
+  });
+  const qrImage = await loadImage(qrUrl);
+  const canvas = document.createElement('canvas');
+  const size = Math.max(qrImage.naturalWidth, qrImage.naturalHeight);
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('ساخت تصویر QR اختصاصی ممکن نشد.');
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(qrImage, 0, 0, size, size);
+
+  const badgeSize = Math.round(size * 0.17);
+  const x = Math.round((size - badgeSize) / 2);
+  const y = x;
+  const radius = Math.round(badgeSize * 0.22);
+  ctx.save();
+  ctx.shadowColor = 'rgba(15, 23, 42, 0.18)';
+  ctx.shadowBlur = Math.max(4, Math.round(size * 0.008));
+  ctx.fillStyle = '#FFFFFF';
+  drawRoundedRect(ctx, x, y, badgeSize, badgeSize, radius);
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = '#D6A900';
+  ctx.lineWidth = Math.max(2, Math.round(size * 0.006));
+  drawRoundedRect(ctx, x + 1, y + 1, badgeSize - 2, badgeSize - 2, radius);
+  ctx.stroke();
+  ctx.fillStyle = '#111827';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.direction = 'rtl';
+  ctx.font = `900 ${Math.round(badgeSize * 0.55)}px Vazirmatn, sans-serif`;
+  ctx.fillText('ک', size / 2, size / 2 + Math.round(badgeSize * 0.015));
+  ctx.restore();
+  return canvas.toDataURL('image/png');
 }
 
 function drawRoundedRect(
@@ -419,48 +484,14 @@ export async function renderKerayehChiCardCanvas(
   const qrDrawX = qrBoxX + innerQuietPad;
   const qrDrawY = qrBoxY + innerQuietPad;
 
-  let qrDrawn = false;
-  if (opts.qrImageSrc) {
-    try {
-      const img = await loadImage(opts.qrImageSrc);
-      const crop = extractSquareQrFromImage(img);
-      ctx.imageSmoothingEnabled = crop.sw !== img.naturalWidth;
-      ctx.drawImage(
-        img,
-        crop.sx,
-        crop.sy,
-        crop.sw,
-        crop.sh,
-        qrDrawX,
-        qrDrawY,
-        qrDrawSize,
-        qrDrawSize
-      );
-      ctx.imageSmoothingEnabled = true;
-      qrDrawn = true;
-    } catch {
-      // Fallback to vector QR generation from exact preserved payload if available
-      qrDrawn = false;
-    }
+  if (!opts.qrPayloadFallback) {
+    throw new Error('لینک پرداخت با محتوای QR راننده تطابق ندارد؛ ساخت کارت متوقف شد.');
   }
-
-  if (!qrDrawn && opts.qrPayloadFallback) {
-    const generatedUrl = await QRCode.toDataURL(opts.qrPayloadFallback, {
-      width: qrDrawSize,
-      margin: 0,
-      errorCorrectionLevel: 'M',
-      color: { dark: '#0F172A', light: '#FFFFFF' },
-    });
-    const img = await loadImage(generatedUrl);
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(img, qrDrawX, qrDrawY, qrDrawSize, qrDrawSize);
-    ctx.imageSmoothingEnabled = true;
-    qrDrawn = true;
-  }
-
-  if (!qrDrawn) {
-    throw new Error('تصویر یا محتوای کد QR برای تولید کارت آماده نیست.');
-  }
+  const brandedQrUrl = await createBrandedQrDataUrl(opts.qrPayloadFallback, Math.max(640, qrDrawSize));
+  const brandedQrImage = await loadImage(brandedQrUrl);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(brandedQrImage, qrDrawX, qrDrawY, qrDrawSize, qrDrawSize);
+  ctx.imageSmoothingEnabled = true;
 
   // Passenger Instruction
   const instrY = qrBoxY + qrBoxSize + Math.round(cardH * 0.065);
