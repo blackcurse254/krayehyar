@@ -12,44 +12,58 @@ interface QrCardPreviewProps {
 }
 
 
-function IranPlateBadge({ plateNumber }: { plateNumber: string }) {
-  const latin = plateNumber.replace(/[۰-۹٠-٩]/g, (digit) => {
-    const fa = '۰۱۲۳۴۵۶۷۸۹';
-    const ar = '٠١٢٣٤٥٦٧٨٩';
-    const index = fa.indexOf(digit);
-    return String(index >= 0 ? index : ar.indexOf(digit));
-  });
-  const match = latin.match(/^(\\d{2})-([\\u0600-\\u06FF]{1,2})-(\\d{3})-ایران(\\d{2})$/u);
-  const toFa = (value: string) => value.replace(/\\d/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)]);
+function toPersianDigits(value: string): string {
+  return value.replace(/[0-9]/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)]);
+}
 
-  if (!match) {
+function parseIranPlate(value: string) {
+  const latinDigits = value
+    .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+    .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+    .replace(/\s/g, '');
+  const parts = latinDigits.split('-');
+  if (parts.length !== 4 || !parts[3].startsWith('ایران')) return null;
+  const region = parts[3].slice('ایران'.length);
+  const isDigits = (part: string, length: number) =>
+    part.length === length && [...part].every((char) => char >= '0' && char <= '9');
+  if (!isDigits(parts[0], 2) || !isDigits(parts[2], 3) || !isDigits(region, 2)) return null;
+  if (!parts[1] || parts[1].length > 2) return null;
+  return { first: parts[0], letter: parts[1], second: parts[2], region };
+}
+
+function IranPlateBadge({ plateNumber }: { plateNumber: string }) {
+  const plate = parseIranPlate(plateNumber);
+  if (!plate) {
     return (
-      <div className="mx-auto mt-3 inline-flex max-w-full items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-800 shadow-sm">
-        <span className="shrink-0 rounded-md bg-slate-900 px-2 py-1 text-[10px] text-white">پلاک</span>
-        <span dir="auto" className="truncate tabular-nums">{plateNumber}</span>
+      <div className="mx-auto mt-3 flex h-12 w-full max-w-[270px] items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-900 shadow-sm">
+        <span className="ml-2 rounded bg-slate-100 px-2 py-1 text-[10px] text-slate-500">پلاک</span>
+        <span dir="auto" className="tabular-nums">{plateNumber}</span>
       </div>
     );
   }
 
-  const [, firstPair, letter, secondPair, regionCode] = match;
   return (
     <div
       dir="ltr"
-      aria-label={`پلاک خودرو: ${toFa(firstPair)} ${letter} ${toFa(secondPair)}، ایران ${toFa(regionCode)}`}
-      className="mx-auto mt-3 flex h-11 w-full max-w-[228px] overflow-hidden rounded-md border-2 border-slate-300 bg-white shadow-sm ring-1 ring-slate-900/5"
+      role="img"
+      aria-label={`پلاک خودرو: ${toPersianDigits(plate.first)} ${plate.letter} ${toPersianDigits(plate.second)}، ایران ${toPersianDigits(plate.region)}`}
+      className="mx-auto mt-3 flex h-[54px] w-full max-w-[270px] overflow-hidden rounded-md border-2 border-slate-300 bg-white shadow-md shadow-slate-950/10 ring-1 ring-white"
     >
-      <div className="flex min-w-0 flex-1 items-center justify-around px-2 text-slate-950">
-        <span className="text-sm font-extrabold tabular-nums">{toFa(firstPair)}</span>
-        <span className="h-6 border-l border-slate-300" />
-        <span className="text-base font-extrabold">{letter}</span>
-        <span className="h-6 border-l border-slate-300" />
-        <span className="text-sm font-extrabold tabular-nums">{toFa(secondPair)}</span>
+      <div className="flex w-[54px] shrink-0 flex-col items-center justify-center border-r border-blue-900/20 bg-[#174A86] text-white">
+        <span className="text-[9px] font-bold tracking-wider">IR</span>
+        <span className="my-0.5 h-px w-6 bg-white/70" />
+        <span className="text-[10px] font-extrabold">IRAN</span>
+        <span className="text-[9px] font-bold">{toPersianDigits(plate.region)}</span>
       </div>
-      <div className="flex w-12 shrink-0 flex-col items-center justify-center bg-[#174A86] text-white">
-        <span className="text-[8px] font-bold leading-none tracking-wide">IR</span>
-        <span className="my-0.5 h-[2px] w-5 bg-white/90" />
-        <span className="text-[9px] font-extrabold leading-none">{toFa(regionCode)}</span>
-        <span className="mt-0.5 text-[7px] leading-none">ایران</span>
+      <div className="flex min-w-0 flex-1 items-center justify-around px-2 text-slate-950">
+        <span className="text-[17px] font-extrabold tracking-wide tabular-nums">{toPersianDigits(plate.first)}</span>
+        <span className="h-7 w-px bg-slate-200" />
+        <span className="text-[19px] font-extrabold">{plate.letter}</span>
+        <span className="h-7 w-px bg-slate-200" />
+        <span className="text-[17px] font-extrabold tracking-wide tabular-nums">{toPersianDigits(plate.second)}</span>
+      </div>
+      <div className="flex w-7 shrink-0 items-center justify-center border-l border-slate-200 bg-slate-50">
+        <span className="text-[8px] font-bold text-slate-500" style={{ writingMode: 'vertical-rl' }}>جمهوری اسلامی ایران</span>
       </div>
     </div>
   );
