@@ -14,7 +14,7 @@ const DriverPanel = lazy(() => import('./pages/DriverPanel').then((module) => ({
 const LandingPage = lazy(() => import('./pages/LandingPage').then((module) => ({ default: module.LandingPage })));
 const GuidePage = lazy(() => import('./pages/StaticPages').then((module) => ({ default: module.GuidePage })));
 const TermsPage = lazy(() => import('./pages/StaticPages').then((module) => ({ default: module.TermsPage })));
-const PrivacyPage = lazy(() => import('./pages/StaticPages').then((module) => ({ default: module.PrivacyPage }));
+const PrivacyPage = lazy(() => import('./pages/StaticPages').then((module) => ({ default: module.PrivacyPage })));
 import { apiFetch } from './utils/api';
 
 function parseRouteFromHash(): AppRoute {
