@@ -750,7 +750,7 @@ export function AdminPanel({
             onClick={() => onNavigate('/')}
             className="text-base sm:text-lg font-extrabold text-amber-400 whitespace-nowrap"
           >
-            دستیار تاکسی
+            کرایه‌چی
           </button>
           <span className="text-slate-600 hidden sm:inline">|</span>
           <span className="text-xs text-slate-300 truncate">
