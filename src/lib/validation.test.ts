@@ -76,19 +76,19 @@ test('analyzes QR payloads without altering content', () => {
 
 test('evaluates technical check separately from ownership proof', () => {
   const res = evaluateTechnicalCheck(
-    'https://app.blubank.com/s/EiMIFiqQ3vf7',
-    'https://app.blubank.com/s/EiMIFiqQ3vf7',
+    'https://example.com/pay/DEMO-ONLY',
+    'https://example.com/pay/DEMO-ONLY',
     true
   );
   assert.equal(res.status, 'valid');
   assert.equal(res.details.linkValid, true);
-  assert.equal(res.details.linkDomain, 'app.blubank.com');
+  assert.equal(res.details.linkDomain, 'example.com');
   assert.equal(res.details.qrDecoded, true);
   assert.equal(res.details.linkMatchesQr, true);
 
   const mismatch = evaluateTechnicalCheck(
-    'https://app.blubank.com/s/EiMIFiqQ3vf7',
-    'https://app.blubank.com/s/DIFFERENT',
+    'https://example.com/pay/DEMO-ONLY',
+    'https://example.com/pay/DIFFERENT',
     true
   );
   assert.equal(mismatch.status, 'warning');

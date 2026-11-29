@@ -1,9 +1,16 @@
+import jpeg from 'jpeg-js';
 import { PNG } from 'pngjs';
 import { decodeRgbaQr } from '../lib/qrDecode';
 
-export function decodePngQrBuffer(buffer: Buffer): { decoded: boolean; payload: string | null } {
+export function decodeQrImageBuffer(
+  buffer: Buffer,
+  mimeType: string
+): { decoded: boolean; payload: string | null } {
   try {
-    const png = PNG.sync.read(buffer);
+    const png =
+      mimeType === 'image/jpeg'
+        ? jpeg.decode(buffer, { useTArray: true, maxResolutionInMP: 25, maxMemoryUsageInMB: 256 })
+        : PNG.sync.read(buffer);
     const clamped = new Uint8ClampedArray(png.data.buffer, png.data.byteOffset, png.data.byteLength);
     const result = decodeRgbaQr(clamped, png.width, png.height);
     if (result.decoded && result.payload) {

@@ -615,7 +615,11 @@ export function AdminPanel({
                   className="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm text-right"
                 />
               </div>
-            ) : null}
+            ) : (
+              <div role="alert" className="text-xs font-medium text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
+                برای ساخت مدیر، ابتدا متغیر ADMIN_BOOTSTRAP_PASSCODE را روی سرور تنظیم و سرور را دوباره اجرا کنید.
+              </div>
+            )}
 
             {authErr ? (
               <div role="alert" className="text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5">
@@ -625,7 +629,7 @@ export function AdminPanel({
 
             <button
               type="submit"
-              disabled={authSubmitting}
+              disabled={authSubmitting || !bootstrapStatus.envBootstrapPasscodeSet}
               className="w-full h-12 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 disabled:opacity-60"
             >
               {authSubmitting ? 'در حال ثبت...' : 'ایجاد مدیر کل و ورود به دستیار تاکسی'}
