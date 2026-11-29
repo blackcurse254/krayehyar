@@ -228,5 +228,4 @@ export interface AuthSessionResponse {
   user: UserSummary;
   driver?: DriverRecord | null;
   admin?: AdminUserItem | null;
-  token?: string;
 }

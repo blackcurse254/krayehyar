@@ -82,7 +82,7 @@ async function startServer() {
   });
 
   httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`KerayehYar server listening on http://localhost:${PORT}`);
+    console.log(`KerayehChi server listening on http://localhost:${PORT}`);
   });
 }
 

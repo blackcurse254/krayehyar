@@ -37,7 +37,7 @@ import {
   validatePasswordStrength,
   validatePaymentLink,
 } from '../lib/validation';
-import { ApiError, apiFetch, fetchProtectedImageObjectUrl, setAuthToken } from '../utils/api';
+import { ApiError, apiFetch, fetchProtectedImageObjectUrl } from '../utils/api';
 import { decodeQrFile, downloadCardPdf, downloadCardPng } from '../utils/qrClient';
 
 type DriverTab =
@@ -442,16 +442,16 @@ export function DriverPanel({
         variant: kind,
       };
       if (kind === 'high_res_png') {
-        await downloadCardPng(opts, `kerayehyar-card-hd-${driver.phone}.png`);
+        await downloadCardPng(opts, `kerayehchi-card-hd-${driver.phone}.png`);
         setCardSuccess('فایل تصویر PNG با وضوح بالا آماده و دانلود شد.');
       } else if (kind === 'mobile_card') {
-        await downloadCardPng(opts, `kerayehyar-mobile-${driver.phone}.png`);
+        await downloadCardPng(opts, `kerayehchi-mobile-${driver.phone}.png`);
         setCardSuccess('تصویر نسخه موبایل (۱۰۸۰×۱۹۲۰) آماده و دانلود شد.');
       } else if (kind === 'a6_print') {
-        await downloadCardPdf(opts, `kerayehyar-print-a6-${driver.phone}.pdf`);
+        await downloadCardPdf(opts, `kerayehchi-print-a6-${driver.phone}.pdf`);
         setCardSuccess('فایل PDF چاپی استاندارد (سایز A6) با موفقیت ساخته و دانلود شد.');
       } else {
-        await downloadCardPdf(opts, `kerayehyar-print-sheet-a5-${driver.phone}.pdf`);
+        await downloadCardPdf(opts, `kerayehchi-print-sheet-a5-${driver.phone}.pdf`);
         setCardSuccess('فایل PDF برگه چاپ با خط برش (سایز A5) با موفقیت ساخته و دانلود شد.');
       }
     } catch (err) {
@@ -542,7 +542,7 @@ export function DriverPanel({
             onClick={() => onNavigate('/')}
             className="text-lg font-extrabold text-amber-400 whitespace-nowrap shrink-0"
           >
-            کرایهیار
+            کرایه‌چی
           </button>
           <span className="text-slate-600 hidden sm:inline">/</span>
           <span className="text-xs sm:text-sm text-slate-300 truncate">
@@ -566,10 +566,7 @@ export function DriverPanel({
           </button>
           <button
             type="button"
-            onClick={() => {
-              setAuthToken(null);
-              onLogout();
-            }}
+            onClick={onLogout}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-lg border border-slate-700 text-xs font-semibold text-slate-200 hover:bg-slate-800 whitespace-nowrap"
           >
             <LogOut className="w-3.5 h-3.5" />
@@ -660,7 +657,7 @@ export function DriverPanel({
             <div className="space-y-6">
               <div className="rounded-2xl bg-white border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <div className="text-xs text-slate-500">وضعیت فعلی پرونده کرایهیار</div>
+                  <div className="text-xs text-slate-500">وضعیت فعلی پرونده کرایه‌چی</div>
                   <div className="flex items-center gap-3">
                     <h1 className="text-xl font-extrabold text-slate-950">{driver.fullName}</h1>
                     <ReviewStatusLabel status={driver.reviewStatus} />
@@ -1024,7 +1021,7 @@ export function DriverPanel({
           {!loading && tab === 'payment' ? (
             <div className="space-y-6">
               <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-950 leading-relaxed">
-                <strong>تذکر امنیتی و بانکی:</strong> کرایهیار هیچ‌گاه رمز کارت، CVV2، رمز پویا یا اطلاعات ورود همراه‌بانک را دریافت نمی‌کند. صرفاً لینک پرداخت مستقیم و تصویر کد QR متعلق به حساب شخصی خود را ثبت نمایید.
+                <strong>تذکر امنیتی و بانکی:</strong> کرایه‌چی هیچ‌گاه رمز کارت، CVV2، رمز پویا یا اطلاعات ورود همراه‌بانک را دریافت نمی‌کند. صرفاً لینک پرداخت مستقیم و تصویر کد QR متعلق به حساب شخصی خود را ثبت نمایید.
               </div>
 
               <form
@@ -1056,7 +1053,7 @@ export function DriverPanel({
                     className="mt-0.5 w-4 h-4 accent-amber-500"
                   />
                   <span>
-                    اقرار می‌کنم که لینک پرداخت و تصویر QR متعلق به حساب بانکی قانونی خود من است و می‌دانم بررسی فنی سامانه کرایهیار به معنای اثبات یا تأیید مالکیت حساب بانکی نیست.
+                    اقرار می‌کنم که لینک پرداخت و تصویر QR متعلق به حساب بانکی قانونی خود من است و می‌دانم بررسی فنی سامانه کرایه‌چی به معنای اثبات یا تأیید مالکیت حساب بانکی نیست.
                   </span>
                 </label>
 
@@ -1368,7 +1365,7 @@ export function DriverPanel({
                     samplePayload={
                       driver.currentQr?.decodedPayload ||
                       driver.paymentProfile?.paymentLink ||
-                      'https://kerayehyar.ir/demo'
+                      'https://example.com/pay/DEMO-ONLY'
                     }
                   />
                 </div>

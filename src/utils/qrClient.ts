@@ -172,7 +172,7 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
-export async function renderKerayehYarCardCanvas(
+export async function renderKerayehChiCardCanvas(
   opts: CardRenderOptions
 ): Promise<HTMLCanvasElement> {
   if (typeof document !== 'undefined' && document.fonts?.ready) {
@@ -241,7 +241,7 @@ export async function renderKerayehYarCardCanvas(
     ctx.fillStyle = '#475569';
     ctx.font = '500 24px Vazirmatn, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('کرایهیار — برش روی خط‌چین برای ابعاد استاندارد چاپی (\u2066A6\u2069)', W / 2, 130, W - 160);
+    ctx.fillText('کرایه‌چی — برش روی خط‌چین برای ابعاد استاندارد چاپی (\u2066A6\u2069)', W / 2, 130, W - 160);
 
     ctx.fillStyle = '#64748B';
     ctx.font = '400 21px Vazirmatn, sans-serif';
@@ -283,7 +283,7 @@ export async function renderKerayehYarCardCanvas(
   ctx.fillStyle = '#0F172A';
   ctx.textAlign = 'center';
   ctx.font = `800 ${Math.round(cardW * 0.068)}px Vazirmatn, sans-serif`;
-  ctx.fillText('کرایهیار', cardX + cardW / 2, cardY + headerH * 0.5, maxTextWidth);
+  ctx.fillText('کرایه‌چی', cardX + cardW / 2, cardY + headerH * 0.5, maxTextWidth);
 
   ctx.font = `600 ${Math.round(cardW * 0.028)}px Vazirmatn, sans-serif`;
   ctx.fillText('پرداخت آسان‌تر، سفر راحت‌تر', cardX + cardW / 2, cardY + headerH * 0.8, maxTextWidth);
@@ -400,7 +400,7 @@ export async function renderKerayehYarCardCanvas(
   ctx.fillStyle = '#64748B';
   ctx.font = `400 ${Math.round(cardW * 0.019)}px Vazirmatn, sans-serif`;
   ctx.fillText(
-    'پرداخت مستقیم به مقصد بانکی راننده • کرایهیار وجهی دریافت یا نگهداری نمی‌کند',
+    'پرداخت مستقیم به مقصد بانکی راننده • کرایه‌چی وجهی دریافت یا نگهداری نمی‌کند',
     cardX + cardW / 2,
     footerY,
     maxTextWidth
@@ -425,7 +425,7 @@ export async function downloadCardPng(
   opts: CardRenderOptions,
   filename: string
 ): Promise<void> {
-  const canvas = await renderKerayehYarCardCanvas(opts);
+  const canvas = await renderKerayehChiCardCanvas(opts);
   const blob = await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(
       (b) => (b ? resolve(b) : reject(new Error('تولید فایل PNG ناموفق بود.'))),
@@ -437,7 +437,7 @@ export async function downloadCardPng(
 }
 
 export async function generateCardPdfBlob(opts: CardRenderOptions): Promise<Blob> {
-  const canvas = await renderKerayehYarCardCanvas(opts);
+  const canvas = await renderKerayehChiCardCanvas(opts);
   const imgData = canvas.toDataURL('image/png', 1.0);
   const isSheet = opts.variant === 'a5_print_sheet';
   const format = isSheet ? 'a5' : 'a6';
@@ -447,9 +447,9 @@ export async function generateCardPdfBlob(opts: CardRenderOptions): Promise<Blob
     format,
   });
   doc.setProperties({
-    title: `کارت پرداخت کرایهیار - ${opts.driverTitle || 'راننده تاکسی'}`,
+    title: `کارت پرداخت کرایه‌چی - ${opts.driverTitle || 'راننده تاکسی'}`,
     subject: 'کارت پرداخت مستقیم کرایه تاکسی',
-    creator: 'کرایهیار',
+    creator: 'کرایه‌چی',
   });
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();

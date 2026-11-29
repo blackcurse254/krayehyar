@@ -22,23 +22,23 @@ interface LandingPageProps {
 
 const FAQ_ITEMS = [
   {
-    q: 'آیا کرایهیار پول مسافران را دریافت یا نگهداری می‌کند؟',
-    a: 'خیر. کرایهیار به هیچ وجه در مسیر پول قرار نمی‌گیرد، کیف پول یا درگاه واسط ندارد و مبلغ کرایه مستقیماً از طریق زیرساخت بانکی خود راننده به مقصد پرداخت متعلق به او واریز می‌شود.',
+    q: 'آیا کرایه‌چی پول مسافران را دریافت یا نگهداری می‌کند؟',
+    a: 'خیر. کرایه‌چی به هیچ وجه در مسیر پول قرار نمی‌گیرد، کیف پول یا درگاه واسط ندارد و مبلغ کرایه مستقیماً از طریق زیرساخت بانکی خود راننده به مقصد پرداخت متعلق به او واریز می‌شود.',
   },
   {
     q: 'بررسی فنی QR و لینک چه چیزی را تأیید می‌کند؟',
-    a: 'سامانه کرایهیار خوانا بودن تصویر QR، سالم بودن ساختار لینک (پروتکل HTTPS، نبود کدهای مخرب یا کوتاه‌کننده‌های مشکوک) را بررسی می‌کند. بررسی فنی به معنای اثبات مالکیت حقوقی حساب بانکی نیست و این دو موضوع در سامانه کاملاً جدا نمایش داده می‌شوند.',
+    a: 'سامانه کرایه‌چی خوانا بودن تصویر QR، سالم بودن ساختار لینک (پروتکل HTTPS، نبود کدهای مخرب یا کوتاه‌کننده‌های مشکوک) را بررسی می‌کند. بررسی فنی به معنای اثبات مالکیت حقوقی حساب بانکی نیست و این دو موضوع در سامانه کاملاً جدا نمایش داده می‌شوند.',
   },
   {
     q: 'آیا محتوای QR اصلی من هنگام ساخت کارت تغییر می‌کند؟',
-    a: 'هرگز. کرایهیار تصویر یا کد QR اصلی شما را بدون هیچ تغییری در مقصد پرداخت، درون قالب حرفه‌ای و با حاشیه سفید استاندارد (Quiet Zone) برای اسکن بی‌نقص قرار می‌دهد.',
+    a: 'هرگز. کرایه‌چی تصویر یا کد QR اصلی شما را بدون هیچ تغییری در مقصد پرداخت، درون قالب حرفه‌ای و با حاشیه سفید استاندارد (Quiet Zone) برای اسکن بی‌نقص قرار می‌دهد.',
   },
   {
     q: 'چه اطلاعاتی هرگز از راننده دریافت نمی‌شود؟',
     a: 'اطلاعات محرمانه بانکی شامل رمز کارت، CVV2، رمز پویا، تاریخ انقضا و اطلاعات ورود به همراه‌بانک به هیچ عنوان از راننده درخواست یا ذخیره نمی‌شود.',
   },
   {
-    q: 'کارت کرایهیار را در چه ابعاد و فرمت‌هایی می‌توانم دریافت کنم؟',
+    q: 'کارت کرایه‌چی را در چه ابعاد و فرمت‌هایی می‌توانم دریافت کنم؟',
     a: 'پس از تأیید پرونده، می‌توانید کارت را در ۴ خروجی واقعی دریافت کنید: فایل PNG با وضوح بالا، فایل PDF استاندارد چاپی (A6)، نسخه ویژه نمایش روی گوشی موبایل و برگه آماده چاپ با خطوط برش (A5).',
   },
 ];
@@ -123,7 +123,7 @@ export function LandingPage({ cities, settings, onNavigate }: LandingPageProps) 
               پرداخت آسان‌تر کرایه تاکسی، مستقیم به حساب خودتان
             </h1>
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-              با «کرایهیار»، لینک و کد QR پرداخت بانکی خود را ثبت و از نظر فنی راستی‌آزمایی کنید و یک کارت پرداخت اختصاصی، شکیل و آماده چاپ برای نصب در خودرو دریافت کنید.
+              با «کرایه‌چی»، لینک و کد QR پرداخت بانکی خود را ثبت و از نظر فنی راستی‌آزمایی کنید و یک کارت پرداخت اختصاصی، شکیل و آماده چاپ برای نصب در خودرو دریافت کنید.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -157,7 +157,7 @@ export function LandingPage({ cities, settings, onNavigate }: LandingPageProps) 
             <div className="h-full min-h-[280px] lg:min-h-[420px] rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 relative">
               <img
                 src="/src/assets/images/hero_taxi_interior_1795922960168.jpg"
-                alt="نصب کارت پرداخت مستقیم کرایهیار روی پشت‌سری صندلی تاکسی"
+                alt="نصب کارت پرداخت مستقیم کرایه‌چی روی پشت‌سری صندلی تاکسی"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
@@ -176,7 +176,7 @@ export function LandingPage({ cities, settings, onNavigate }: LandingPageProps) 
       <section id="benefits" className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
         <div className="max-w-2xl space-y-2 mb-10">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950">
-            چرا رانندگان تاکسی کرایهیار را انتخاب می‌کنند؟
+            چرا رانندگان تاکسی کرایه‌چی را انتخاب می‌کنند؟
           </h2>
           <p className="text-slate-600 text-sm sm:text-base">
             ابزاری تخصصی برای حذف دردسر پول خرد و کارت‌به‌کارت دستی در سفرهای شهری، بدون هیچ‌گونه واسطه‌گری مالی.
@@ -193,7 +193,7 @@ export function LandingPage({ cities, settings, onNavigate }: LandingPageProps) 
                 پرداخت مستقیم بدون دریافت یا نگهداری پول توسط سامانه
               </h3>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                مسافر کد QR کارت شما را اسکن می‌کند و مبلغ کرایه مستقیماً به درگاه یا لینک بانکی متعلق به خود شما واریز می‌شود. هیچ وجهی در کرایهیار متوقف نمی‌شود و نیازی به درخواست تسویه حساب نیست.
+                مسافر کد QR کارت شما را اسکن می‌کند و مبلغ کرایه مستقیماً به درگاه یا لینک بانکی متعلق به خود شما واریز می‌شود. هیچ وجهی در کرایه‌چی متوقف نمی‌شود و نیازی به درخواست تسویه حساب نیست.
               </p>
             </div>
           </div>
@@ -205,7 +205,7 @@ export function LandingPage({ cities, settings, onNavigate }: LandingPageProps) 
             <div className="space-y-2">
               <h3 className="text-lg font-bold">حفظ کامل QR اصلی</h3>
               <p className="text-sm text-slate-300 leading-relaxed">
-                کرایهیار مقصد پرداخت شما را تغییر نمی‌دهد و کد QR بانکی اصلیتان را با حاشیه سفید استاندارد بازآفرینی چاپی می‌کند.
+                کرایه‌چی مقصد پرداخت شما را تغییر نمی‌دهد و کد QR بانکی اصلیتان را با حاشیه سفید استاندارد بازآفرینی چاپی می‌کند.
               </p>
             </div>
           </div>
@@ -247,7 +247,7 @@ export function LandingPage({ cities, settings, onNavigate }: LandingPageProps) 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
           <div className="max-w-2xl space-y-2 mb-12">
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950">
-              چگونه کارت اختصاصی کرایهیار را دریافت کنید؟
+              چگونه کارت اختصاصی کرایه‌چی را دریافت کنید؟
             </h2>
             <p className="text-slate-600 text-sm sm:text-base">
               از ثبت‌نام با شماره موبایل تا دانلود کارت چاپی در چهار مرحله شفاف.
@@ -296,7 +296,7 @@ export function LandingPage({ cities, settings, onNavigate }: LandingPageProps) 
           <div className="lg:col-span-6 space-y-6">
             <div className="space-y-2">
               <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950">
-                پیش‌نمایش زنده کارت QR کرایهیار
+                پیش‌نمایش زنده کارت QR کرایه‌چی
               </h2>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
                 پیش از ثبت‌نام می‌توانید ظاهر کارت پرداخت تاکسی خود را آزمایش کنید. نام نمایشی و شهر را تغییر دهید تا چیدمان واقعی کارت مسافر را ببینید.
@@ -387,7 +387,7 @@ export function LandingPage({ cities, settings, onNavigate }: LandingPageProps) 
               <div className="sm:col-span-2 h-40 sm:h-auto">
                 <img
                   src="/src/assets/images/printed_card_desk_1795922961496.jpg"
-                  alt="نمونه استند چاپی کارت پرداخت کرایهیار"
+                  alt="نمونه استند چاپی کارت پرداخت کرایه‌چی"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
@@ -407,7 +407,7 @@ export function LandingPage({ cities, settings, onNavigate }: LandingPageProps) 
               subtitle={`تاکسی شهری · ${previewCity}`}
               plateNumber={previewPlate}
               theme={previewTheme}
-              samplePayload="https://kerayehyar.ir/demo-payment-preview"
+              samplePayload="https://example.com/pay/DEMO-ONLY"
             />
           </div>
         </div>

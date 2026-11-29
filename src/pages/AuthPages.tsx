@@ -7,7 +7,7 @@ import {
   normalizeIranMobile,
   validatePasswordStrength,
 } from '../lib/validation';
-import { apiFetch, setAuthToken } from '../utils/api';
+import { apiFetch } from '../utils/api';
 
 interface AuthPagesProps {
   mode: 'login' | 'register';
@@ -75,9 +75,6 @@ export function AuthPage({
         body: JSON.stringify(payload),
       });
 
-      if (data.token) {
-        setAuthToken(data.token);
-      }
       onAuthenticated(data);
       onNavigate(data.user.role === 'admin' ? '/admin' : '/driver');
     } catch (err) {
@@ -121,7 +118,7 @@ export function AuthPage({
       <div className="rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 space-y-6">
         <div className="space-y-1.5 text-center">
           <h1 className="text-2xl font-extrabold text-slate-950">
-            {mode === 'register' ? 'ثبت‌نام راننده در کرایهیار' : 'ورود به حساب کاربری'}
+            {mode === 'register' ? 'ثبت‌نام راننده در کرایه‌چی' : 'ورود به حساب کاربری'}
           </h1>
           <p className="text-sm text-slate-600">
             {mode === 'register'
