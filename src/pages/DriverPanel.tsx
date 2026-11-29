@@ -533,7 +533,7 @@ export function DriverPanel({
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-20 lg:pb-0">
+    <div className="min-h-screen bg-slate-50 text-slate-900 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
       {/* Top Bar */}
       <header className="sticky top-0 z-30 bg-slate-950 text-white border-b border-slate-800 h-14 px-4 sm:px-6 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
@@ -584,7 +584,7 @@ export function DriverPanel({
         </div>
       ) : null}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
         {/* Desktop Sidebar */}
         <aside className="hidden lg:block lg:col-span-3">
           <nav className="sticky top-20 rounded-2xl bg-white border border-slate-200 p-3 space-y-1">
@@ -1026,7 +1026,7 @@ export function DriverPanel({
 
               <form
                 onSubmit={handlePaymentSave}
-                className="rounded-2xl bg-white border border-slate-200 p-6 space-y-4"
+                className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-6 space-y-4"
               >
                 <h2 className="text-lg font-extrabold text-slate-950">۱. ثبت لینک پرداخت بانکی</h2>
                 <div>
@@ -1618,7 +1618,7 @@ export function DriverPanel({
       {/* Mobile Bottom Thumb Navigation (<= 15% height, 44px+ hitboxes) */}
       <nav
         aria-label="ناوبری پایین پنل راننده"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-4 h-16"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-4 min-h-16 pb-[env(safe-area-inset-bottom)]"
       >
         {[
           { id: 'dashboard' as DriverTab, label: 'داشبورد', icon: LayoutDashboard },
@@ -1633,7 +1633,7 @@ export function DriverPanel({
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
-              className={`flex flex-col items-center justify-center gap-1 min-h-[48px] ${
+              className={`flex flex-col items-center justify-center gap-1 min-h-16 px-1 ${
                 active ? 'text-amber-600 font-bold' : 'text-slate-600'
               }`}
             >
