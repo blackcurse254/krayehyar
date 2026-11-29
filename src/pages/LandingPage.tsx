@@ -114,23 +114,23 @@ export function LandingPage({ cities, settings, onNavigate }: LandingPageProps) 
 
       {/* Section 2: Hero */}
       <section className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
-          <div className="lg:col-span-6 flex flex-col justify-center space-y-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 items-stretch">
+          <div className="lg:col-span-6 flex flex-col justify-center space-y-5 sm:space-y-6">
             <div className="text-xs sm:text-sm font-semibold text-amber-700">
               سامانه سراسری رانندگان تاکسی ایران · پرداخت مستقیم بدون واسطه
             </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-950 leading-tight [text-wrap:balance]">
+            <h1 className="text-2xl min-[390px]:text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-950 leading-[1.35] sm:leading-tight [text-wrap:balance]">
               پرداخت آسان‌تر کرایه تاکسی، مستقیم به حساب خودتان
             </h1>
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
               با «کرایه‌چی»، لینک و کد QR پرداخت بانکی خود را ثبت و از نظر فنی راستی‌آزمایی کنید و یک کارت پرداخت اختصاصی، شکیل و آماده چاپ برای نصب در خودرو دریافت کنید.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex flex-col min-[420px]:flex-row min-[420px]:flex-wrap items-stretch min-[420px]:items-center gap-3 sm:gap-4 pt-2">
               <button
                 type="button"
                 onClick={() => onNavigate('/register')}
-                className="px-6 py-3.5 min-h-[48px] rounded-xl bg-amber-500 text-slate-950 font-bold text-sm sm:text-base hover:bg-amber-400 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+                className="w-full min-[420px]:w-auto justify-center px-5 sm:px-6 py-3.5 min-h-[48px] rounded-xl bg-amber-500 text-slate-950 font-bold text-sm sm:text-base hover:bg-amber-400 transition-colors inline-flex items-center gap-2 whitespace-nowrap"
               >
                 <span>ثبت‌نام رایگان راننده</span>
                 <ArrowLeft className="w-4 h-4" />
@@ -138,7 +138,7 @@ export function LandingPage({ cities, settings, onNavigate }: LandingPageProps) 
               <button
                 type="button"
                 onClick={() => onNavigate('/guide')}
-                className="px-5 py-3.5 min-h-[48px] rounded-xl border border-slate-300 bg-white text-slate-800 font-semibold text-sm sm:text-base hover:bg-slate-50 transition-colors whitespace-nowrap"
+                className="w-full min-[420px]:w-auto justify-center px-5 py-3.5 min-h-[48px] rounded-xl border border-slate-300 bg-white text-slate-800 font-semibold text-sm sm:text-base hover:bg-slate-50 transition-colors whitespace-nowrap"
               >
                 مشاهده راهنمای استفاده
               </button>
@@ -173,9 +173,9 @@ export function LandingPage({ cities, settings, onNavigate }: LandingPageProps) 
       </section>
 
       {/* Section 3: Benefits */}
-      <section id="benefits" className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+      <section id="benefits" className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
         <div className="max-w-2xl space-y-2 mb-10">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950">
+          <h2 className="text-xl sm:text-3xl font-extrabold text-slate-950 leading-snug">
             چرا رانندگان تاکسی کرایه‌چی را انتخاب می‌کنند؟
           </h2>
           <p className="text-slate-600 text-sm sm:text-base">
@@ -210,7 +210,7 @@ export function LandingPage({ cities, settings, onNavigate }: LandingPageProps) 
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+          <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-6 space-y-4">
             <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-900 flex items-center justify-center">
               <ShieldCheck className="w-5 h-5" />
             </div>
@@ -246,7 +246,7 @@ export function LandingPage({ cities, settings, onNavigate }: LandingPageProps) 
       <section id="how-it-works" className="bg-white border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
           <div className="max-w-2xl space-y-2 mb-12">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950">
+            <h2 className="text-xl sm:text-3xl font-extrabold text-slate-950 leading-snug">
               چگونه کارت اختصاصی کرایه‌چی را دریافت کنید؟
             </h2>
             <p className="text-slate-600 text-sm sm:text-base">
@@ -295,7 +295,7 @@ export function LandingPage({ cities, settings, onNavigate }: LandingPageProps) 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-6">
             <div className="space-y-2">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950">
+              <h2 className="text-xl sm:text-3xl font-extrabold text-slate-950 leading-snug">
                 پیش‌نمایش زنده کارت QR کرایه‌چی
               </h2>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
@@ -446,7 +446,7 @@ export function LandingPage({ cities, settings, onNavigate }: LandingPageProps) 
       {/* Section 7: FAQ */}
       <section id="faq" className="max-w-4xl mx-auto px-4 sm:px-6 py-16">
         <div className="text-center space-y-2 mb-10">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950">سوالات متداول</h2>
+          <h2 className="text-xl sm:text-3xl font-extrabold text-slate-950 leading-snug">سوالات متداول</h2>
           <p className="text-sm sm:text-base text-slate-600">
             پاسخ به پرسش‌های پرتکرار رانندگان درباره امنیت، پرداخت مستقیم و چاپ کارت
           </p>
