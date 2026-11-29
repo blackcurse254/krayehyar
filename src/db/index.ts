@@ -15,7 +15,9 @@ export function getPostgresDb() {
       connectionString,
       max: 10,
       connectionTimeoutMillis: 15000,
-      ssl: connectionString.includes('localhost') ? false : { rejectUnauthorized: false },
+      ssl: ['localhost', '127.0.0.1'].includes(new URL(connectionString).hostname)
+        ? false
+        : { rejectUnauthorized: true },
     });
     global._neonPool.on('error', (err) => {
       console.error('Unexpected PostgreSQL pool error:', err.message);

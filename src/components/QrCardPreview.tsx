@@ -17,7 +17,7 @@ export function QrCardPreview({
   plateNumber,
   theme,
   qrImageSrc,
-  samplePayload = 'https://app.blubank.com/s/EiMIFiqQ3vf7',
+  samplePayload = 'https://example.com/pay/DEMO-ONLY',
 }: QrCardPreviewProps) {
   const [fallbackQrUrl, setFallbackQrUrl] = useState<string>('');
   const [croppedQrUrl, setCroppedQrUrl] = useState<string | null>(null);

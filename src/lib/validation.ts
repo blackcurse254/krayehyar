@@ -210,7 +210,7 @@ export function validatePaymentLink(rawLink: string): PaymentLinkCheckResult {
       valid: false,
       normalizedUrl: trimmed,
       domain: null,
-      errors: ['ساختار نشانی اینترنتی (URL) معتبر نیست. مثال: https://app.blubank.com/s/EiMIFiqQ3vf7'],
+      errors: ['ساختار نشانی اینترنتی (URL) معتبر نیست. مثال: https://example.com/pay/your-code'],
       warnings: [],
     };
   }

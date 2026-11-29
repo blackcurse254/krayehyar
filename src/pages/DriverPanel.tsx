@@ -1043,7 +1043,7 @@ export function DriverPanel({
                     dir="ltr"
                     value={paymentLink}
                     onChange={(e) => setPaymentLink(e.target.value)}
-                    placeholder="https://app.blubank.com/s/EiMIFiqQ3vf7"
+                    placeholder="https://example.com/pay/your-code"
                     className="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm text-left font-mono focus:border-amber-500 focus:outline-none"
                   />
                 </div>

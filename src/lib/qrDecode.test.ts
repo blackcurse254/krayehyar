@@ -5,8 +5,8 @@ import path from 'node:path';
 import { PNG } from 'pngjs';
 import { decodeRgbaQr } from './qrDecode';
 
-test('decodes real BluBank full-screen colored circular-dot QR screenshot and locates square bounds', () => {
-  const imgPath = path.resolve(process.cwd(), 'public/assets/aistudio/IMG_0096_eaf67b26.png');
+test('decodes a synthetic full-screen colored circular-dot QR screenshot and locates square bounds', () => {
+  const imgPath = path.resolve(process.cwd(), 'src/lib/fixtures/sample-dot-qr.png');
   assert.equal(fs.existsSync(imgPath), true);
 
   const buf = fs.readFileSync(imgPath);
@@ -15,7 +15,7 @@ test('decodes real BluBank full-screen colored circular-dot QR screenshot and lo
 
   const result = decodeRgbaQr(clamped, png.width, png.height);
   assert.equal(result.decoded, true);
-  assert.equal(result.payload, 'https://app.blubank.com/s/EiMIFiqQ3vf7');
+  assert.equal(result.payload, 'https://example.com/pay/DEMO-ONLY');
   assert.ok(result.bounds);
   assert.ok(result.bounds.size > 300 && result.bounds.size <= png.width);
   assert.ok(result.bounds.x >= 0 && result.bounds.y >= 0);

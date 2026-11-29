@@ -291,7 +291,12 @@ export function createApiRouter() {
       if (mode.hasAdmin) {
         return res.status(403).json({ error: 'مدیر کل سامانه قبلاً راه‌اندازی شده است.' });
       }
-      if (envPasscode && suppliedPasscode !== envPasscode) {
+      if (!envPasscode) {
+        return res.status(403).json({
+          error: 'ساخت مدیر غیرفعال است. ابتدا ADMIN_BOOTSTRAP_PASSCODE را روی سرور تنظیم کنید.',
+        });
+      }
+      if (suppliedPasscode !== envPasscode) {
         return res.status(403).json({ error: 'کد مجوز راه‌اندازی مدیر صحیح نیست.' });
       }
 
