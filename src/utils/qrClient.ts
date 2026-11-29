@@ -190,8 +190,8 @@ function drawIranPlateBadge(ctx: CanvasRenderingContext2D, rawPlate: string, cen
     isDigits(region, 2);
   const toFa = (value: string) => value.replace(/[0-9]/g, digit => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)]);
 
-  const width = Math.min(Math.round(maxWidth * 0.88), 820);
-  const height = Math.round(cardHeight * 0.074);
+  const width = Math.min(Math.round(maxWidth * 0.46), 520);
+  const height = Math.round(cardHeight * 0.045);
   const x = Math.round(centerX - width / 2);
   const y = Math.round(centerY - height / 2);
 
@@ -208,7 +208,7 @@ function drawIranPlateBadge(ctx: CanvasRenderingContext2D, rawPlate: string, cen
     ctx.lineWidth = 3;
     ctx.stroke();
     ctx.fillStyle = '#0F172A';
-    ctx.font = `700 ${Math.max(20, Math.round(height * 0.32))}px Vazirmatn, sans-serif`;
+    ctx.font = `700 ${Math.max(14, Math.round(height * 0.27))}px Vazirmatn, sans-serif`;
     ctx.fillText('پلاک خودرو: ' + rawPlate, centerX, centerY, width - 28);
     ctx.restore();
     return;
@@ -399,13 +399,13 @@ export async function renderKerayehChiCardCanvas(
 
   if (opts.plateNumber) {
     drawIranPlateBadge(ctx, opts.plateNumber, cardX + cardW / 2,
-      titleY + Math.round(cardH * 0.072), maxTextWidth, cardH);
+      titleY + Math.round(cardH * 0.08), maxTextWidth, cardH);
   }
 
   // Generous White Quiet Zone Box for QR
   const qrBoxSize = Math.round(cardW * 0.66);
   const qrBoxX = cardX + (cardW - qrBoxSize) / 2;
-  const qrBoxY = titleY + Math.round(cardH * 0.11);
+  const qrBoxY = titleY + Math.round(cardH * 0.13);
 
   ctx.fillStyle = '#FFFFFF';
   drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 28);
