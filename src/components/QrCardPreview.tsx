@@ -8,7 +8,7 @@ interface QrCardPreviewProps {
   plateNumber?: string | null;
   theme: 'navy_gold' | 'light_contrast';
   qrImageSrc?: string | null;
-  samplePayload?: string;
+  samplePayload: string;
 }
 
 
@@ -75,7 +75,7 @@ export function QrCardPreview({
   plateNumber,
   theme,
   qrImageSrc,
-  samplePayload = 'https://example.com/pay/DEMO-ONLY',
+  samplePayload,
 }: QrCardPreviewProps) {
   const [fallbackQrUrl, setFallbackQrUrl] = useState<string>('');
   const [croppedQrUrl, setCroppedQrUrl] = useState<string | null>(null);
