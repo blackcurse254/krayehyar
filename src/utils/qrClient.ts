@@ -210,12 +210,53 @@ export async function createBrandedQrDataUrl(payload: string, width = 640): Prom
   ctx.lineWidth = Math.max(2, Math.round(size * 0.006));
   drawRoundedRect(ctx, x + 1, y + 1, badgeSize - 2, badgeSize - 2, radius);
   ctx.stroke();
-  ctx.fillStyle = '#111827';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.direction = 'rtl';
-  ctx.font = `900 ${Math.round(badgeSize * 0.55)}px Vazirmatn, sans-serif`;
-  ctx.fillText('ک', size / 2, size / 2 + Math.round(badgeSize * 0.015));
+  // Match the actual KerayehChi brand mark used in the site header:
+  // a clean front-facing taxi/car symbol, not a text-only lettermark.
+  const markSize = Math.round(badgeSize * 0.58);
+  const cx = size / 2;
+  const cy = size / 2;
+  const left = cx - markSize * 0.42;
+  const right = cx + markSize * 0.42;
+  const top = cy - markSize * 0.30;
+  const bottom = cy + markSize * 0.31;
+
+  ctx.strokeStyle = '#111827';
+  ctx.lineWidth = Math.max(3, Math.round(markSize * 0.075));
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  // Windshield and hood silhouette.
+  ctx.moveTo(left + markSize * 0.08, cy - markSize * 0.02);
+  ctx.lineTo(left + markSize * 0.19, top + markSize * 0.10);
+  ctx.quadraticCurveTo(left + markSize * 0.22, top, cx - markSize * 0.12, top);
+  ctx.lineTo(cx + markSize * 0.12, top);
+  ctx.quadraticCurveTo(right - markSize * 0.22, top, right - markSize * 0.19, top + markSize * 0.10);
+  ctx.lineTo(right - markSize * 0.08, cy - markSize * 0.02);
+  // Front bumper and side edges.
+  ctx.lineTo(right, cy + markSize * 0.08);
+  ctx.lineTo(right, bottom - markSize * 0.05);
+  ctx.lineTo(right - markSize * 0.12, bottom - markSize * 0.05);
+  ctx.moveTo(left + markSize * 0.12, bottom - markSize * 0.05);
+  ctx.lineTo(left, bottom - markSize * 0.05);
+  ctx.lineTo(left, cy + markSize * 0.08);
+  ctx.closePath();
+  ctx.stroke();
+
+  // Grille and headlights make the symbol read clearly at QR size.
+  ctx.beginPath();
+  ctx.moveTo(cx - markSize * 0.16, cy + markSize * 0.16);
+  ctx.lineTo(cx + markSize * 0.16, cy + markSize * 0.16);
+  ctx.moveTo(left + markSize * 0.10, cy + markSize * 0.01);
+  ctx.lineTo(left + markSize * 0.25, cy + markSize * 0.01);
+  ctx.moveTo(right - markSize * 0.25, cy + markSize * 0.01);
+  ctx.lineTo(right - markSize * 0.10, cy + markSize * 0.01);
+  ctx.stroke();
+
+  // Two compact wheels.
+  ctx.beginPath();
+  ctx.arc(left + markSize * 0.17, bottom - markSize * 0.01, markSize * 0.055, 0, Math.PI * 2);
+  ctx.arc(right - markSize * 0.17, bottom - markSize * 0.01, markSize * 0.055, 0, Math.PI * 2);
+  ctx.stroke();
   ctx.restore();
   return canvas.toDataURL('image/png');
 }
