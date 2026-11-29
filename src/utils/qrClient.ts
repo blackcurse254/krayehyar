@@ -173,89 +173,105 @@ function drawRoundedRect(
 }
 
 function drawIranPlateBadge(ctx: CanvasRenderingContext2D, rawPlate: string, centerX: number, centerY: number, maxWidth: number, cardHeight: number) {
-  const latin = rawPlate.replace(/[۰-۹٠-٩]/g, (digit) => {
-    const fa = '۰۱۲۳۴۵۶۷۸۹';
-    const ar = '٠١٢٣٤٥٦٧٨٩';
-    const index = fa.indexOf(digit);
-    return String(index >= 0 ? index : ar.indexOf(digit));
-  });
-  const match = latin.match(/^(\\d{2})-([\\u0600-\\u06FF]{1,2})-(\\d{3})-ایران(\\d{2})$/u);
-  const faDigits = (value: string) => value.replace(/\\d/g, digit => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)]);
-  if (!match) {
-    ctx.save();
-    ctx.direction = 'rtl';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    const width = Math.min(Math.round(maxWidth * 0.82), 820);
-    const height = Math.round(cardHeight * 0.062);
-    drawRoundedRect(ctx, centerX - width / 2, centerY - height / 2, width, height, 14);
+  const latinDigits = rawPlate
+    .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+    .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+    .replace(/\s/g, '');
+  const parts = latinDigits.split('-');
+  const region = parts.length === 4 && parts[3].startsWith('ایران')
+    ? parts[3].slice('ایران'.length)
+    : '';
+  const isDigits = (part: string, length: number) =>
+    part.length === length && [...part].every((char) => char >= '0' && char <= '9');
+  const valid = parts.length === 4 &&
+    isDigits(parts[0], 2) &&
+    Boolean(parts[1]) && parts[1].length <= 2 &&
+    isDigits(parts[2], 3) &&
+    isDigits(region, 2);
+  const toFa = (value: string) => value.replace(/[0-9]/g, digit => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)]);
+
+  const width = Math.min(Math.round(maxWidth * 0.88), 820);
+  const height = Math.round(cardHeight * 0.074);
+  const x = Math.round(centerX - width / 2);
+  const y = Math.round(centerY - height / 2);
+
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.direction = 'rtl';
+
+  if (!valid) {
+    drawRoundedRect(ctx, x, y, width, height, 14);
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
     ctx.strokeStyle = '#CBD5E1';
     ctx.lineWidth = 3;
     ctx.stroke();
     ctx.fillStyle = '#0F172A';
-    ctx.font = `700 ${Math.max(20, Math.round(height * 0.34))}px Vazirmatn, sans-serif`;
+    ctx.font = `700 ${Math.max(20, Math.round(height * 0.32))}px Vazirmatn, sans-serif`;
     ctx.fillText('پلاک خودرو: ' + rawPlate, centerX, centerY, width - 28);
     ctx.restore();
     return;
   }
 
-  const [, firstPair, letter, secondPair, regionCode] = match;
-  const width = Math.min(Math.round(maxWidth * 0.82), 820);
-  const height = Math.round(cardHeight * 0.064);
-  const x = Math.round(centerX - width / 2);
-  const y = Math.round(centerY - height / 2);
-  const regionWidth = Math.round(width * 0.22);
-  const bodyWidth = width - regionWidth;
+  const sideWidth = Math.round(width * 0.19);
+  const flagWidth = Math.round(width * 0.075);
+  const bodyX = x + sideWidth;
+  const bodyWidth = width - sideWidth - flagWidth;
 
-  ctx.save();
-  ctx.direction = 'ltr';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  drawRoundedRect(ctx, x, y, width, height, 14);
+  drawRoundedRect(ctx, x, y, width, height, 12);
   ctx.fillStyle = '#FFFFFF';
   ctx.fill();
   ctx.strokeStyle = '#94A3B8';
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 3;
   ctx.stroke();
 
   ctx.save();
-  drawRoundedRect(ctx, x, y, width, height, 14);
+  drawRoundedRect(ctx, x, y, width, height, 12);
   ctx.clip();
   ctx.fillStyle = '#174A86';
-  ctx.fillRect(x + bodyWidth, y, regionWidth, height);
+  ctx.fillRect(x, y, sideWidth, height);
+  ctx.fillStyle = '#F8FAFC';
+  ctx.fillRect(x + width - flagWidth, y, flagWidth, height);
   ctx.restore();
+
+  ctx.fillStyle = '#FFFFFF';
+  ctx.direction = 'ltr';
+  ctx.font = `700 ${Math.max(13, Math.round(height * 0.16))}px Arial, sans-serif`;
+  ctx.fillText('IR', x + sideWidth / 2, y + height * 0.22);
+  ctx.font = `800 ${Math.max(15, Math.round(height * 0.2))}px Arial, sans-serif`;
+  ctx.fillText(toFa(region), x + sideWidth / 2, y + height * 0.58);
+  ctx.font = `600 ${Math.max(9, Math.round(height * 0.105))}px Vazirmatn, sans-serif`;
+  ctx.direction = 'rtl';
+  ctx.fillText('ایران', x + sideWidth / 2, y + height * 0.82);
 
   const numberFont = Math.max(22, Math.round(height * 0.43));
   ctx.fillStyle = '#111827';
+  ctx.direction = 'ltr';
   ctx.font = `800 ${numberFont}px Vazirmatn, sans-serif`;
-  ctx.fillText(faDigits(firstPair), x + bodyWidth * 0.13, centerY);
-  ctx.fillText(faDigits(secondPair), x + bodyWidth * 0.72, centerY);
+  ctx.fillText(toFa(parts[0]), bodyX + bodyWidth * 0.16, centerY);
+  ctx.fillText(toFa(parts[2]), bodyX + bodyWidth * 0.78, centerY);
   ctx.direction = 'rtl';
   ctx.font = `800 ${Math.max(22, Math.round(height * 0.46))}px Vazirmatn, sans-serif`;
-  ctx.fillText(letter, x + bodyWidth * 0.39, centerY);
+  ctx.fillText(parts[1], bodyX + bodyWidth * 0.48, centerY);
 
   ctx.strokeStyle = '#CBD5E1';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(x + bodyWidth * 0.25, y + height * 0.2);
-  ctx.lineTo(x + bodyWidth * 0.25, y + height * 0.8);
-  ctx.moveTo(x + bodyWidth * 0.53, y + height * 0.2);
-  ctx.lineTo(x + bodyWidth * 0.53, y + height * 0.8);
+  ctx.moveTo(bodyX + bodyWidth * 0.32, y + height * 0.2);
+  ctx.lineTo(bodyX + bodyWidth * 0.32, y + height * 0.8);
+  ctx.moveTo(bodyX + bodyWidth * 0.64, y + height * 0.2);
+  ctx.lineTo(bodyX + bodyWidth * 0.64, y + height * 0.8);
   ctx.stroke();
 
-  const regionCenter = x + bodyWidth + regionWidth / 2;
-  ctx.fillStyle = '#FFFFFF';
-  ctx.direction = 'ltr';
-  ctx.font = `700 ${Math.max(13, Math.round(height * 0.2))}px Vazirmatn, sans-serif`;
-  ctx.fillText('IR', regionCenter, y + height * 0.25);
+  ctx.fillStyle = '#174A86';
   ctx.direction = 'rtl';
-  ctx.font = `600 ${Math.max(12, Math.round(height * 0.17))}px Vazirmatn, sans-serif`;
-  ctx.fillText('ایران', regionCenter, y + height * 0.51);
-  ctx.direction = 'ltr';
-  ctx.font = `800 ${Math.max(17, Math.round(height * 0.27))}px Vazirmatn, sans-serif`;
-  ctx.fillText(faDigits(regionCode), regionCenter, y + height * 0.79);
+  ctx.font = `700 ${Math.max(9, Math.round(height * 0.105))}px Vazirmatn, sans-serif`;
+  ctx.save();
+  ctx.translate(x + width - flagWidth / 2, centerY);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('جمهوری اسلامی ایران', 0, 0, height - 8);
+  ctx.restore();
   ctx.restore();
 }
 
