@@ -96,7 +96,7 @@ export function AuthPage({
             <button
               type="button"
               onClick={() => onNavigate('/login')}
-              className="w-full h-11 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800"
+              className="w-full h-11 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm hover:bg-amber-400"
             >
               ورود به حساب کاربری
             </button>
@@ -115,7 +115,7 @@ export function AuthPage({
 
   return (
     <div className="max-w-md mx-auto px-4 py-8 sm:py-14">
-      <div className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-8 space-y-5 sm:space-y-6 shadow-sm">
+      <div className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-8 space-y-5 sm:space-y-6 shadow-xl shadow-slate-900/5">
         <div className="space-y-1.5 text-center">
           <h1 className="text-2xl font-extrabold text-slate-950">
             {mode === 'register' ? 'ثبت‌نام راننده در کرایه‌چی' : 'ورود به حساب کاربری'}
@@ -139,7 +139,7 @@ export function AuthPage({
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full min-h-12 px-3.5 rounded-xl border border-slate-300 text-sm focus:border-amber-500 focus:outline-none"
+                className="w-full min-h-12 px-3.5 rounded-xl border border-slate-300 text-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-200 focus:outline-none"
                 placeholder="مثال: علیرضا کریمی"
               />
             </div>
@@ -156,7 +156,7 @@ export function AuthPage({
               dir="ltr"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full min-h-12 px-3.5 rounded-xl border border-slate-300 text-sm text-right tabular-nums focus:border-amber-500 focus:outline-none"
+              className="w-full min-h-12 px-3.5 rounded-xl border border-slate-300 text-sm text-right tabular-nums focus:border-amber-500 focus:ring-2 focus:ring-amber-200 focus:outline-none"
               placeholder="09123456789"
             />
           </div>
@@ -173,7 +173,7 @@ export function AuthPage({
                 dir="ltr"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full min-h-12 pl-11 pr-3.5 rounded-xl border border-slate-300 text-sm text-right focus:border-amber-500 focus:outline-none"
+                className="w-full min-h-12 pl-11 pr-3.5 rounded-xl border border-slate-300 text-sm text-right focus:border-amber-500 focus:ring-2 focus:ring-amber-200 focus:outline-none"
                 placeholder={mode === 'register' ? 'حداقل ۸ کاراکتر (حروف و عدد)' : 'رمز عبور'}
               />
               <button
