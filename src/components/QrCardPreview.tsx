@@ -72,7 +72,7 @@ export function QrCardPreview({
     >
       {/* Amber Top Header */}
       <div className="bg-amber-500 text-slate-950 px-5 py-4 text-center">
-        <div className="text-2xl font-extrabold tracking-tight">کرایه یار</div>
+        <div className="text-2xl font-extrabold tracking-tight">کرایه‌چی</div>
         <div className="text-xs font-semibold opacity-90 mt-0.5">پرداخت آسان‌تر، سفر راحت‌تر</div>
       </div>
 
@@ -122,7 +122,7 @@ export function QrCardPreview({
             isNavy ? 'border-slate-800 text-slate-400' : 'border-slate-100 text-slate-500'
           }`}
         >
-          پرداخت مستقیم به مقصد بانکی راننده بدون دریافت وجه توسط کرایهیار
+          پرداخت مستقیم به مقصد بانکی راننده بدون دریافت وجه توسط کرایه‌چی
         </div>
       </div>
     </div>

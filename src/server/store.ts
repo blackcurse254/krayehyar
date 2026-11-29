@@ -81,7 +81,7 @@ interface SandboxDbState {
 }
 
 const DATA_DIR = path.resolve(process.cwd(), '.data');
-const SANDBOX_FILE = path.join(DATA_DIR, 'kerayehyar-sandbox.json');
+const SANDBOX_FILE = path.join(DATA_DIR, 'kerayehchi-sandbox.json');
 
 let writeQueue: Promise<void> = Promise.resolve();
 
@@ -478,7 +478,7 @@ class SandboxStore {
       s.notifications.unshift({
         id: crypto.randomUUID(),
         userId,
-        title: 'خوش آمدید به کرایهیار',
+        title: 'خوش آمدید به کرایه‌چی',
         message: 'حساب راننده شما ساخته شد. لطفاً اطلاعات شخصی، خودرو و QR بانکی خود را تکمیل کنید.',
         type: 'info',
         isRead: false,
@@ -924,7 +924,7 @@ class SandboxStore {
 
       const notifTitle =
         decision === 'approved'
-          ? 'کارت کرایهیار شما تأیید شد'
+          ? 'کارت کرایه‌چی شما تأیید شد'
           : decision === 'needs_correction'
             ? 'نیاز به اصلاح اطلاعات پرونده'
             : 'درخواست شما تأیید نشد';
@@ -1379,6 +1379,22 @@ class PostgresStore {
       );
     `);
 
+    // Rename the former brand in text that is already stored (safe to run repeatedly)
+    const oldBrand = '\u06a9\u0631\u0627\u06cc\u0647\u06cc\u0627\u0631';
+    const newBrand = '\u06a9\u0631\u0627\u06cc\u0647\u200c\u0686\u06cc';
+    const oldLike = `%${oldBrand}%`;
+    await pool.query(
+      `UPDATE notifications SET title = replace(title, $1, $2), message = replace(message, $1, $2)
+       WHERE title LIKE $3 OR message LIKE $3`,
+      [oldBrand, newBrand, oldLike]
+    );
+    await pool.query(
+      `UPDATE system_settings SET value = replace(value::text, $1, $2)::jsonb,
+       description = replace(description, $1, $2)
+       WHERE value::text LIKE $3 OR description LIKE $3`,
+      [oldBrand, newBrand, oldLike]
+    );
+
     const existingCities = await db.select().from(cities).limit(1);
     if (existingCities.length === 0) {
       for (const c of SEED_CITIES) {
@@ -1403,7 +1419,7 @@ class PostgresStore {
         .values({
           key: 'global',
           value: DEFAULT_SYSTEM_SETTINGS,
-          description: 'تنظیمات عمومی سامانه کرایهیار',
+          description: 'تنظیمات عمومی سامانه کرایه‌چی',
         })
         .onConflictDoNothing();
     }
@@ -1561,7 +1577,7 @@ class PostgresStore {
 
       await tx.insert(notifications).values({
         userId: u.id,
-        title: 'خوش آمدید به کرایهیار',
+        title: 'خوش آمدید به کرایه‌چی',
         message: 'حساب راننده شما ساخته شد. لطفاً اطلاعات شخصی، خودرو و QR بانکی خود را تکمیل کنید.',
         type: 'info',
       });
@@ -2210,7 +2226,7 @@ class PostgresStore {
 
     const notifTitle =
       decision === 'approved'
-        ? 'کارت کرایهیار شما تأیید شد'
+        ? 'کارت کرایه‌چی شما تأیید شد'
         : decision === 'needs_correction'
           ? 'نیاز به اصلاح اطلاعات پرونده'
           : 'درخواست شما تأیید نشد';

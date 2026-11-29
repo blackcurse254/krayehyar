@@ -1,13 +1,3 @@
-let inMemoryToken: string | null = null;
-
-export function setAuthToken(token: string | null) {
-  inMemoryToken = token;
-}
-
-export function getAuthToken(): string | null {
-  return inMemoryToken;
-}
-
 export class ApiError extends Error {
   status: number;
   constructor(message: string, status: number) {
@@ -24,9 +14,8 @@ export async function apiFetch<T>(
   if (!headers.has('Content-Type') && options.body && typeof options.body === 'string') {
     headers.set('Content-Type', 'application/json');
   }
-  if (inMemoryToken) {
-    headers.set('Authorization', `Bearer ${inMemoryToken}`);
-  }
+  // The session lives in an HttpOnly cookie that the browser sends automatically
+  headers.set('X-Requested-With', 'kerayehchi');
 
   const res = await fetch(path, {
     ...options,
@@ -47,11 +36,7 @@ export async function apiFetch<T>(
 }
 
 export async function fetchProtectedImageObjectUrl(path: string): Promise<string> {
-  const headers = new Headers();
-  if (inMemoryToken) {
-    headers.set('Authorization', `Bearer ${inMemoryToken}`);
-  }
-  const res = await fetch(path, { headers });
+  const res = await fetch(path);
   if (!res.ok) {
     throw new Error('بارگذاری تصویر QR مجاز یا موفق نبود.');
   }

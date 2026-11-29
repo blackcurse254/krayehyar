@@ -44,16 +44,44 @@ function getClientIp(req: Request): string {
   return req.ip || req.socket.remoteAddress || 'unknown';
 }
 
-function getBearerToken(req: Request): string | null {
-  const header = req.headers.authorization;
-  if (!header || !header.startsWith('Bearer ')) return null;
-  return header.slice(7).trim() || null;
+const SESSION_COOKIE = 'kc_session';
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+// Browsers cannot add this header cross-site without CORS approval (CSRF protection)
+const CSRF_HEADER = 'x-requested-with';
+const CSRF_VALUE = 'kerayehchi';
+
+function sessionCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax' as const,
+    path: '/api',
+  };
+}
+
+function startSession(res: Response, userId: string, role: UserRole) {
+  res.cookie(SESSION_COOKIE, signSessionToken(userId, role, SESSION_TTL_MS), {
+    ...sessionCookieOptions(),
+    maxAge: SESSION_TTL_MS,
+  });
+}
+
+function getSessionCookie(req: Request): string | null {
+  for (const part of (req.headers.cookie || '').split(';')) {
+    const [name, ...rest] = part.trim().split('=');
+    if (name === SESSION_COOKIE) return rest.join('=') || null;
+  }
+  return null;
 }
 
 export function createApiRouter() {
   const router = express.Router();
 
-  router.use((_req, res, next) => {
+  router.use((req, res, next) => {
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.get(CSRF_HEADER) !== CSRF_VALUE) {
+      return res.status(403).json({ error: 'درخواست معتبر نیست. صفحه را دوباره بارگذاری کنید.' });
+    }
+    res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'geolocation=(), microphone=()');
@@ -62,7 +90,7 @@ export function createApiRouter() {
 
   const requireAuth = async (req: AuthedRequest, res: Response, next: NextFunction) => {
     try {
-      const token = getBearerToken(req);
+      const token = getSessionCookie(req);
       if (!token) {
         return res.status(401).json({ error: 'برای دسترسی به این بخش ابتدا وارد حساب خود شوید.' });
       }
@@ -219,9 +247,8 @@ export function createApiRouter() {
 
       const passwordHash = await hashPassword(password);
       const result = await store.registerDriver(phone, passwordHash, fullName);
-      const token = signSessionToken(result.user.id, 'driver');
+      startSession(res, result.user.id, 'driver');
       res.status(201).json({
-        token,
         user: result.user,
         driver: result.driver,
       });
@@ -266,16 +293,16 @@ export function createApiRouter() {
       }
 
       await store.updateLastLogin(user.id);
-      const token = signSessionToken(user.id, user.role);
+      startSession(res, user.id, user.role);
       const { passwordHash: _ph, ...userSummary } = user;
 
       if (user.role === 'admin') {
         const admin = await store.getAdminByUserId(user.id);
-        return res.json({ token, user: userSummary, admin });
+        return res.json({ user: userSummary, admin });
       }
 
       const driver = await store.getDriverByUserId(user.id);
-      return res.json({ token, user: userSummary, driver });
+      return res.json({ user: userSummary, driver });
     } catch (err) {
       console.error('Login error:', err);
       res.status(500).json({ error: 'ورود به حساب با خطا مواجه شد.' });
@@ -321,8 +348,8 @@ export function createApiRouter() {
 
       const passwordHash = await hashPassword(password);
       const result = await store.bootstrapFirstAdmin(phone, passwordHash, fullName, ip);
-      const token = signSessionToken(result.user.id, 'admin');
-      res.status(201).json({ token, user: result.user, admin: result.admin });
+      startSession(res, result.user.id, 'admin');
+      res.status(201).json({ user: result.user, admin: result.admin });
     } catch (err: unknown) {
       if (err instanceof Error && err.message === 'ADMIN_ALREADY_EXISTS') {
         return res.status(403).json({ error: 'مدیر کل قبلاً تعریف شده است.' });
@@ -333,6 +360,11 @@ export function createApiRouter() {
       console.error('Bootstrap admin error:', err);
       res.status(500).json({ error: 'خطا در راه‌اندازی مدیر اولیه.' });
     }
+  });
+
+  router.post('/auth/logout', (_req, res) => {
+    res.clearCookie(SESSION_COOKIE, sessionCookieOptions());
+    res.json({ ok: true });
   });
 
   router.get('/auth/me', requireAuth, async (req: AuthedRequest, res) => {

@@ -33,7 +33,7 @@ import type {
   UserSummary,
 } from '../lib/types';
 import { isValidIranMobile, normalizeIranMobile, validatePasswordStrength } from '../lib/validation';
-import { ApiError, apiFetch, fetchProtectedImageObjectUrl, setAuthToken } from '../utils/api';
+import { ApiError, apiFetch, fetchProtectedImageObjectUrl } from '../utils/api';
 
 type AdminTab =
   | 'dashboard'
@@ -302,7 +302,6 @@ export function AdminPanel({
           passcode: claimPasscode.trim(),
         }),
       });
-      if (res.token) setAuthToken(res.token);
       await onRefreshBootstrap();
       onAuthenticated(res);
     } catch (err) {
@@ -331,7 +330,6 @@ export function AdminPanel({
         setAuthSubmitting(false);
         return;
       }
-      if (res.token) setAuthToken(res.token);
       onAuthenticated(res);
     } catch (err) {
       setAuthErr(err instanceof Error ? err.message : 'ورود ناموفق بود.');
@@ -564,7 +562,7 @@ export function AdminPanel({
                 required
                 value={claimName}
                 onChange={(e) => setClaimName(e.target.value)}
-                placeholder="مثال: مدیر کل کرایهیار"
+                placeholder="مثال: مدیر کل کرایه‌چی"
                 className="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm"
               />
             </div>
@@ -642,7 +640,7 @@ export function AdminPanel({
               onClick={() => onNavigate('/')}
               className="text-xs text-slate-500 hover:text-slate-900 underline underline-offset-4"
             >
-              بازگشت به صفحه اصلی کرایهیار
+              بازگشت به صفحه اصلی کرایه‌چی
             </button>
           </div>
         </div>
@@ -655,7 +653,7 @@ export function AdminPanel({
       <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 space-y-6">
           <div className="space-y-1.5 text-center">
-            <div className="text-xs font-bold text-amber-700">پنل مدیریت سامانه کرایهیار</div>
+            <div className="text-xs font-bold text-amber-700">پنل مدیریت سامانه کرایه‌چی</div>
             <h1 className="text-2xl font-extrabold text-slate-950">ورود به دستیار تاکسی</h1>
           </div>
 
@@ -664,10 +662,7 @@ export function AdminPanel({
               <p>شما هم‌اکنون با حساب راننده وارد شده‌اید. برای ورود به پنل مدیریت ابتدا خارج شوید.</p>
               <button
                 type="button"
-                onClick={() => {
-                  setAuthToken(null);
-                  onLogout();
-                }}
+                onClick={onLogout}
                 className="px-4 py-2 rounded-lg bg-slate-900 text-white font-semibold"
               >
                 خروج از حساب راننده
@@ -766,10 +761,7 @@ export function AdminPanel({
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
-            onClick={() => {
-              setAuthToken(null);
-              onLogout();
-            }}
+            onClick={onLogout}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-lg border border-slate-700 text-xs font-semibold text-slate-200 hover:bg-slate-800"
           >
             <LogOut className="w-3.5 h-3.5" />
@@ -1362,7 +1354,7 @@ export function AdminPanel({
               onSubmit={handleSaveSettings}
               className="rounded-2xl bg-white border border-slate-200 p-6 space-y-5 max-w-2xl"
             >
-              <h2 className="text-base font-bold text-slate-950">تنظیمات عمومی سامانه کرایهیار</h2>
+              <h2 className="text-base font-bold text-slate-950">تنظیمات عمومی سامانه کرایه‌چی</h2>
 
               <label className="flex items-center justify-between gap-4 py-2 border-b border-slate-100 cursor-pointer">
                 <span className="text-sm font-medium text-slate-800">باز بودن ثبت‌نام رانندگان جدید</span>

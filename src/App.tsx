@@ -13,7 +13,7 @@ import { AuthPage } from './pages/AuthPages';
 import { DriverPanel } from './pages/DriverPanel';
 import { LandingPage } from './pages/LandingPage';
 import { GuidePage, PrivacyPage, TermsPage } from './pages/StaticPages';
-import { apiFetch, setAuthToken } from './utils/api';
+import { apiFetch } from './utils/api';
 
 function parseRouteFromHash(): AppRoute {
   const hash = window.location.hash.replace(/^#/, '');
@@ -50,6 +50,8 @@ export default function App() {
   const [driver, setDriver] = useState<DriverRecord | null>(null);
   const [adminUser, setAdminUser] = useState<AdminUserItem | null>(null);
 
+  const [sessionChecked, setSessionChecked] = useState(false);
+
   const loadBootstrapStatus = useCallback(async () => {
     try {
       const status = await apiFetch<typeof bootstrapStatus>('/api/public/bootstrap-status');
@@ -74,6 +76,18 @@ export default function App() {
     loadBootstrapStatus();
     loadPublicData();
   }, [loadBootstrapStatus, loadPublicData]);
+
+  // Restore an existing login after a page refresh
+  useEffect(() => {
+    apiFetch<AuthSessionResponse>('/api/auth/me')
+      .then((session) => {
+        setUser(session.user);
+        setDriver(session.driver || null);
+        setAdminUser(session.admin || null);
+      })
+      .catch(() => undefined)
+      .finally(() => setSessionChecked(true));
+  }, []);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -102,13 +116,26 @@ export default function App() {
     setAdminUser(session.admin || null);
   }, []);
 
-  const handleLogout = useCallback(() => {
-    setAuthToken(null);
+  const handleLogout = useCallback(async () => {
+    try {
+      await apiFetch('/api/auth/logout', { method: 'POST' });
+    } catch {
+      window.alert('خروج انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.');
+      return;
+    }
     setUser(null);
     setDriver(null);
     setAdminUser(null);
     navigate('/');
   }, [navigate]);
+
+  if (!sessionChecked && ['/admin', '/driver', '/login', '/register'].includes(route)) {
+    return (
+      <div role="status" className="min-h-screen flex items-center justify-center text-sm text-slate-600">
+        در حال بارگذاری...
+      </div>
+    );
+  }
 
   if (route === '/admin') {
     return (

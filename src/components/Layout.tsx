@@ -58,7 +58,7 @@ export function PublicLayout({
             }}
             className="text-xl font-extrabold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
           >
-            کرایهیار
+            کرایه‌چی
           </a>
 
           {/* Zone 2: 5 concise single-line text links */}
@@ -200,9 +200,9 @@ export function PublicLayout({
       <footer className="bg-slate-950 text-slate-300 border-t border-slate-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="md:col-span-2 space-y-3">
-            <div className="text-xl font-extrabold text-white">کرایهیار</div>
+            <div className="text-xl font-extrabold text-white">کرایه‌چی</div>
             <p className="text-sm text-slate-400 leading-relaxed max-w-md">
-              پرداخت آسان‌تر، سفر راحت‌تر. سامانه اختصاصی تولید کارت پرداخت مستقیم و اعتبارسنجی فنی QR برای رانندگان تاکسی در سراسر شهرهای ایران. کرایهیار هیچ‌گونه وجهی از مسافران دریافت یا نگهداری نمی‌کند.
+              پرداخت آسان‌تر، سفر راحت‌تر. سامانه اختصاصی تولید کارت پرداخت مستقیم و اعتبارسنجی فنی QR برای رانندگان تاکسی در سراسر شهرهای ایران. کرایه‌چی هیچ‌گونه وجهی از مسافران دریافت یا نگهداری نمی‌کند.
             </p>
           </div>
 
@@ -305,7 +305,7 @@ export function PublicLayout({
 
         <div className="border-t border-slate-900">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <span>© ۱۴۰۵ کرایهیار — تمامی حقوق محفوظ است.</span>
+            <span>© ۱۴۰۵ کرایه‌چی — تمامی حقوق محفوظ است.</span>
             <span>پرداخت مستقیم از مسافر به مقصد بانکی راننده</span>
           </div>
         </div>
