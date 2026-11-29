@@ -31,6 +31,7 @@ import type {
   VehicleType,
 } from '../lib/types';
 import {
+  isPaymentQrPayloadMatch,
   isValidIranPlate,
   normalizeDigits,
   normalizePlateNumber,
@@ -132,7 +133,6 @@ export function DriverPanel({
 
   // Card Studio state
   const [cardTheme, setCardTheme] = useState<'navy_gold' | 'light_contrast'>('navy_gold');
-  const [useOriginalQrImage, setUseOriginalQrImage] = useState(true);
   const [downloadingVariant, setDownloadingVariant] = useState<string | null>(null);
   const [cardError, setCardError] = useState<string | null>(null);
   const [cardSuccess, setCardSuccess] = useState<string | null>(null);
@@ -424,6 +424,12 @@ export function DriverPanel({
     return parts.join(' · ');
   }, [driver]);
 
+  const paymentQrPayload =
+    driver?.currentQr?.decodedPayload &&
+    isPaymentQrPayloadMatch(driver.paymentProfile?.paymentLink, driver.currentQr.decodedPayload)
+      ? driver.currentQr.decodedPayload
+      : null;
+
   const handleCardDownload = async (
     kind: 'high_res_png' | 'mobile_card' | 'a6_print' | 'a5_print_sheet'
   ) => {
@@ -437,8 +443,7 @@ export function DriverPanel({
         subtitle: cardSubtitle,
         plateNumber: driver.vehicle?.plateNumber || null,
         theme: cardTheme,
-        qrImageSrc: useOriginalQrImage ? qrObjectUrl : null,
-        qrPayloadFallback: driver.currentQr?.decodedPayload || driver.paymentProfile?.paymentLink || null,
+        qrPayloadFallback: paymentQrPayload,
         variant: kind,
       };
       if (kind === 'high_res_png') {
@@ -1257,18 +1262,15 @@ export function DriverPanel({
                     </div>
                   </div>
 
-                  <label className="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={useOriginalQrImage}
-                      onChange={(e) => {
-                        setUseOriginalQrImage(e.target.checked);
-                        setCardSuccess(null);
-                      }}
-                      className="w-4 h-4 accent-amber-500"
-                    />
-                    <span>استفاده مستقیم از تصویر QR اصلی بارگذاری‌شده (یا بازتولید برداری دقیق از همان محتوا)</span>
-                  </label>
+                  {!paymentQrPayload ? (
+                    <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+                      لینک پرداخت با محتوای QR ثبت‌شده مطابقت ندارد. برای جلوگیری از ساخت کارت با مقصد اشتباه، دانلود تا اصلاح و تأیید تطابق غیرفعال است.
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+                      مقصد QR با لینک پرداخت ثبت‌شده مطابقت دارد؛ کارت اختصاصی کرایه‌چی از همین لینک ساخته می‌شود.
+                    </div>
+                  )}
 
                   {driver.reviewStatus !== 'approved' ? (
                     <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-950 leading-relaxed">
@@ -1377,12 +1379,7 @@ export function DriverPanel({
                     subtitle={cardSubtitle}
                     plateNumber={driver.vehicle?.plateNumber}
                     theme={cardTheme}
-                    qrImageSrc={useOriginalQrImage ? qrObjectUrl : null}
-                    samplePayload={
-                      driver.currentQr?.decodedPayload ||
-                      driver.paymentProfile?.paymentLink ||
-                      'https://example.com/pay/DEMO-ONLY'
-                    }
+                    samplePayload={paymentQrPayload || ''}
                   />
                 </div>
               </div>
