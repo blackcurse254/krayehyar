@@ -1178,10 +1178,26 @@ export function DriverPanel({
 
               {/* Final Submit Action */}
               <div className="rounded-2xl bg-slate-900 text-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="text-sm font-bold">ارسال پرونده به پنل دستیار تاکسی</div>
+                <div className="space-y-2 min-w-0">
+                  <div className="text-sm font-bold">وضعیت تکمیل پرونده</div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                    <div className={`flex items-center gap-1.5 ${profileComplete ? 'text-emerald-300' : 'text-slate-300'}`}>
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>مشخصات و خودرو</span>
+                    </div>
+                    <div className={`flex items-center gap-1.5 ${paymentComplete ? 'text-emerald-300' : 'text-slate-300'}`}>
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>لینک پرداخت و تأیید مالکیت</span>
+                    </div>
+                    <div className={`flex items-center gap-1.5 ${qrComplete ? 'text-emerald-300' : 'text-slate-300'}`}>
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>QR شناسایی و تأییدشده</span>
+                    </div>
+                  </div>
                   <div className="text-xs text-slate-300">
-                    پس از تکمیل مشخصات فردی، لینک پرداخت و آپلود QR، درخواست خود را برای بررسی نهایی ارسال کنید.
+                    {canSubmit
+                      ? 'همه موارد تکمیل شده‌اند؛ می‌توانید پرونده را برای بررسی نهایی ارسال کنید.'
+                      : 'برای فعال شدن دکمه ارسال، موارد تکمیل‌نشده را انجام دهید.'}
                   </div>
                 </div>
                 <button
