@@ -433,6 +433,10 @@ export function DriverPanel({
     kind: 'high_res_png' | 'mobile_card' | 'a6_print' | 'a5_print_sheet'
   ) => {
     if (!driver) return;
+    if (!paymentQrPayload) {
+      setCardError('لینک پرداخت با محتوای QR ثبت‌شده مطابقت ندارد؛ ابتدا اطلاعات پرداخت را اصلاح کنید.');
+      return;
+    }
     setCardError(null);
     setCardSuccess(null);
     setDownloadingVariant(kind);
