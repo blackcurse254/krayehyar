@@ -8,7 +8,7 @@ export function isPaymentQrPayloadMatch(paymentLink: string | null | undefined, 
     const paymentUrl = new URL(paymentLink.trim());
     const qrUrl = new URL(decodedPayload.trim());
     if (paymentUrl.protocol !== 'https:' || qrUrl.protocol !== 'https:') return false;
-    return paymentUrl.toString().replace(/\\/+$/, '') === qrUrl.toString().replace(/\\/+$/, '');
+    return paymentUrl.toString().replace(/\/+$/, '') === qrUrl.toString().replace(/\/+$/, '');
   } catch {
     return false;
   }
