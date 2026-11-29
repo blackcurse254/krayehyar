@@ -31,7 +31,6 @@ import type {
   VehicleType,
 } from '../lib/types';
 import {
-  isPaymentQrPayloadMatch,
   isValidIranPlate,
   normalizeDigits,
   normalizePlateNumber,
@@ -39,7 +38,7 @@ import {
   validatePaymentLink,
 } from '../lib/validation';
 import { ApiError, apiFetch, fetchProtectedImageObjectUrl } from '../utils/api';
-import { decodeQrFile, downloadCardPdf, downloadCardPng } from '../utils/qrClient';
+import { decodeQrFile, downloadCardPdf, downloadCardPng, isPaymentQrPayloadMatch } from '../utils/qrClient';
 
 type DriverTab =
   | 'dashboard'
