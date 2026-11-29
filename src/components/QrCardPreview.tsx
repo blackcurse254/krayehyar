@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
-import QRCode from 'qrcode';
-import { createCroppedQrPreviewUrl } from '../utils/qrClient';
+import { createBrandedQrDataUrl } from '../utils/qrClient';
 
 interface QrCardPreviewProps {
   driverTitle: string;
   subtitle: string;
   plateNumber?: string | null;
   theme: 'navy_gold' | 'light_contrast';
-  qrImageSrc?: string | null;
   samplePayload: string;
 }
 
@@ -78,46 +76,25 @@ export function QrCardPreview({
   samplePayload,
 }: QrCardPreviewProps) {
   const [fallbackQrUrl, setFallbackQrUrl] = useState<string>('');
-  const [croppedQrUrl, setCroppedQrUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!qrImageSrc) {
-      setCroppedQrUrl(null);
-      return;
-    }
     let active = true;
-    createCroppedQrPreviewUrl(qrImageSrc)
+    setFallbackQrUrl('');
+    if (!samplePayload) return;
+    createBrandedQrDataUrl(samplePayload, 640)
       .then((url) => {
-        if (active) setCroppedQrUrl(url);
+        if (active) setFallbackQrUrl(url);
       })
       .catch(() => {
-        if (active) setCroppedQrUrl(qrImageSrc);
+        if (active) setFallbackQrUrl('');
       });
     return () => {
       active = false;
     };
-  }, [qrImageSrc]);
-
-  useEffect(() => {
-    if (qrImageSrc) return;
-    let active = true;
-    QRCode.toDataURL(samplePayload, {
-      width: 320,
-      margin: 1,
-      errorCorrectionLevel: 'M',
-      color: { dark: '#0F172A', light: '#FFFFFF' },
-    })
-      .then((url) => {
-        if (active) setFallbackQrUrl(url);
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [qrImageSrc, samplePayload]);
+  }, [samplePayload]);
 
   const isNavy = theme === 'navy_gold';
-  const imgSrc = qrImageSrc ? croppedQrUrl || qrImageSrc : fallbackQrUrl;
+  const imgSrc = fallbackQrUrl;
 
   return (
     <div
@@ -160,7 +137,7 @@ export function QrCardPreview({
               className="w-full h-full object-contain [image-rendering:pixelated]"
             />
           ) : (
-            <div className="text-xs text-slate-400">در حال آماده‌سازی QR...</div>
+            <div className="px-3 text-xs text-slate-400">{samplePayload ? 'در حال آماده‌سازی QR...' : 'لینک پرداخت و QR معتبر باید با هم مطابقت داشته باشند.'}</div>
           )}
         </div>
 
