@@ -172,6 +172,82 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
+function drawIranPlateBadge(ctx: CanvasRenderingContext2D, rawPlate: string, centerX: number, centerY: number, maxWidth: number, cardHeight: number) {
+  // Convert Persian/Arabic digits before parsing; draw each segment separately
+  // to avoid mixed RTL/LTR bidirectional reordering in Canvas.
+  const latin = rawPlate.replace(/[۰-۹٠-٩]/g, (digit) => {
+    const fa = '۰۱۲۳۴۵۶۷۸۹';
+    const ar = '٠١٢٣٤٥٦٧٨٩';
+    const index = fa.indexOf(digit);
+    return String(index >= 0 ? index : ar.indexOf(digit));
+  });
+  const match = latin.match(/^(\d{2})-([\u0600-\u06FF]{1,2})-(\d{3})-ایران(\d{2})$/u);
+  if (!match) {
+    ctx.save();
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#F59E0B';
+    ctx.font = `600 ${Math.round(cardHeight * 0.025)}px Vazirmatn, sans-serif`;
+    ctx.fillText('پلاک ثبت‌شده: ' + rawPlate, centerX, centerY, maxWidth);
+    ctx.restore();
+    return;
+  }
+
+  const [, firstPair, letter, secondPair, regionCode] = match;
+  const faDigits = (value: string) => value.replace(/\d/g, digit => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)]);
+  const width = Math.min(Math.round(maxWidth * 0.72), 760);
+  const height = Math.round(cardHeight * 0.05);
+  const x = Math.round(centerX - width / 2);
+  const y = Math.round(centerY - height / 2);
+  const regionWidth = Math.round(width * 0.22);
+  const bodyWidth = width - regionWidth;
+
+  ctx.save();
+  ctx.direction = 'ltr';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  drawRoundedRect(ctx, x, y, width, height, 12);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.strokeStyle = '#64748B';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.save();
+  drawRoundedRect(ctx, x, y, width, height, 12);
+  ctx.clip();
+  ctx.fillStyle = '#1E3A8A';
+  ctx.fillRect(x + bodyWidth, y, regionWidth, height);
+  ctx.restore();
+
+  ctx.fillStyle = '#0F172A';
+  ctx.font = `700 ${Math.max(20, Math.round(height * 0.48))}px Vazirmatn, sans-serif`;
+  ctx.fillText(faDigits(firstPair), x + bodyWidth * 0.13, centerY);
+  ctx.fillText(faDigits(secondPair), x + bodyWidth * 0.70, centerY);
+  ctx.direction = 'rtl';
+  ctx.font = `700 ${Math.round(height * 0.52)}px Vazirmatn, sans-serif`;
+  ctx.fillText(letter, x + bodyWidth * 0.37, centerY);
+
+  ctx.strokeStyle = '#CBD5E1';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x + bodyWidth * 0.25, y + height * 0.18);
+  ctx.lineTo(x + bodyWidth * 0.25, y + height * 0.82);
+  ctx.moveTo(x + bodyWidth * 0.49, y + height * 0.18);
+  ctx.lineTo(x + bodyWidth * 0.49, y + height * 0.82);
+  ctx.stroke();
+
+  const regionCenter = x + bodyWidth + regionWidth / 2;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.direction = 'rtl';
+  ctx.font = `500 ${Math.round(height * 0.22)}px Vazirmatn, sans-serif`;
+  ctx.fillText('ایران', regionCenter, y + height * 0.32);
+  ctx.direction = 'ltr';
+  ctx.font = `700 ${Math.round(height * 0.34)}px Vazirmatn, sans-serif`;
+  ctx.fillText(faDigits(regionCode), regionCenter, y + height * 0.70);
+  ctx.restore();
+}
+
 export async function renderKerayehChiCardCanvas(
   opts: CardRenderOptions
 ): Promise<HTMLCanvasElement> {
@@ -194,64 +270,54 @@ export async function renderKerayehChiCardCanvas(
   const H = canvas.height;
   const isNavy = opts.theme === 'navy_gold';
 
+  // A5 canvas is 1480 x 2100 px at 10 px/mm. Center an exact
+  // A6 cut area (1050 x 1480 px) with equal side and vertical margins.
+  const sheetCard = { x: 215, y: 310, width: 1050, height: 1480 };
+
   // Background
   if (isSheet) {
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, W, H);
-    // Print crop marks around A6 card centered inside A5 sheet
-    const padX = 160;
-    const padY = 200;
-    const cutW = W - padX * 2;
-    const cutH = H - padY * 2;
 
-    ctx.strokeStyle = '#94A3B8';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([12, 10]);
-    ctx.strokeRect(padX, padY, cutW, cutH);
-    ctx.setLineDash([]);
-
-    // Corner registration trim ticks for print shops
+    const { x: cutX, y: cutY, width: cutW, height: cutH } = sheetCard;
     const tick = 28;
     const gap = 12;
     ctx.strokeStyle = '#334155';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    // Top-left
-    ctx.moveTo(padX - gap - tick, padY);
-    ctx.lineTo(padX - gap, padY);
-    ctx.moveTo(padX, padY - gap - tick);
-    ctx.lineTo(padX, padY - gap);
-    // Top-right
-    ctx.moveTo(padX + cutW + gap, padY);
-    ctx.lineTo(padX + cutW + gap + tick, padY);
-    ctx.moveTo(padX + cutW, padY - gap - tick);
-    ctx.lineTo(padX + cutW, padY - gap);
-    // Bottom-left
-    ctx.moveTo(padX - gap - tick, padY + cutH);
-    ctx.lineTo(padX - gap, padY + cutH);
-    ctx.moveTo(padX, padY + cutH + gap);
-    ctx.lineTo(padX, padY + cutH + gap + tick);
-    // Bottom-right
-    ctx.moveTo(padX + cutW + gap, padY + cutH);
-    ctx.lineTo(padX + cutW + gap + tick, padY + cutH);
-    ctx.moveTo(padX + cutW, padY + cutH + gap);
-    ctx.lineTo(padX + cutW, padY + cutH + gap + tick);
+    ctx.moveTo(cutX - gap - tick, cutY);
+    ctx.lineTo(cutX - gap, cutY);
+    ctx.moveTo(cutX, cutY - gap - tick);
+    ctx.lineTo(cutX, cutY - gap);
+    ctx.moveTo(cutX + cutW + gap, cutY);
+    ctx.lineTo(cutX + cutW + gap + tick, cutY);
+    ctx.moveTo(cutX + cutW, cutY - gap - tick);
+    ctx.lineTo(cutX + cutW, cutY - gap);
+    ctx.moveTo(cutX - gap - tick, cutY + cutH);
+    ctx.lineTo(cutX - gap, cutY + cutH);
+    ctx.moveTo(cutX, cutY + cutH + gap);
+    ctx.lineTo(cutX, cutY + cutH + gap + tick);
+    ctx.moveTo(cutX + cutW + gap, cutY + cutH);
+    ctx.lineTo(cutX + cutW + gap + tick, cutY + cutH);
+    ctx.moveTo(cutX + cutW, cutY + cutH + gap);
+    ctx.lineTo(cutX + cutW, cutY + cutH + gap + tick);
     ctx.stroke();
 
     ctx.fillStyle = '#475569';
     ctx.font = '500 24px Vazirmatn, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('کرایه‌چی — برش روی خط‌چین برای ابعاد استاندارد چاپی (\u2066A6\u2069)', W / 2, 130, W - 160);
+    ctx.direction = 'rtl';
+    ctx.fillText('کرایه‌چی — برش روی خط‌چین برای ابعاد استاندارد چاپی (A6)', W / 2, 130, W - 160);
 
     ctx.fillStyle = '#64748B';
     ctx.font = '400 21px Vazirmatn, sans-serif';
     ctx.fillText('پیشنهاد چاپ: کاغذ گلاسه ۲۵۰ گرم با روکش لمینت مات · اسکن آزمایشی پس از چاپ', W / 2, H - 105, W - 160);
   }
 
-  const cardX = isSheet ? 170 : 0;
-  const cardY = isSheet ? 210 : 0;
-  const cardW = isSheet ? W - 340 : W;
-  const cardH = isSheet ? H - 420 : H;
+  const cardX = isSheet ? sheetCard.x : 0;
+  const cardY = isSheet ? sheetCard.y : 0;
+  const cardW = isSheet ? sheetCard.width : W;
+  const cardH = isSheet ? sheetCard.height : H;
   const maxTextWidth = Math.round(cardW * 0.86);
 
   // Card base fill
@@ -305,14 +371,8 @@ export async function renderKerayehChiCardCanvas(
   );
 
   if (opts.plateNumber) {
-    ctx.fillStyle = '#F59E0B';
-    ctx.font = `600 ${Math.round(cardW * 0.025)}px Vazirmatn, sans-serif`;
-    ctx.fillText(
-      `پلاک: \u2068${opts.plateNumber}\u2069`,
-      cardX + cardW / 2,
-      titleY + Math.round(cardH * 0.072),
-      maxTextWidth
-    );
+    drawIranPlateBadge(ctx, opts.plateNumber, cardX + cardW / 2,
+      titleY + Math.round(cardH * 0.072), maxTextWidth, cardH);
   }
 
   // Generous White Quiet Zone Box for QR
@@ -394,6 +454,17 @@ export async function renderKerayehChiCardCanvas(
     instrY + Math.round(cardH * 0.035),
     maxTextWidth
   );
+
+  // Draw the exact A6 trim boundary on the A5 sheet.
+  if (isSheet) {
+    ctx.save();
+    ctx.strokeStyle = '#64748B';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([12, 10]);
+    ctx.strokeRect(cardX, cardY, cardW, cardH);
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
 
   // Footer non-custodial disclosure
   const footerY = cardY + cardH - Math.round(cardH * 0.045);
