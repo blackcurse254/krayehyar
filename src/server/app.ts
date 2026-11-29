@@ -26,7 +26,7 @@ import {
   verifyPassword,
   verifySessionToken,
 } from './crypto.ts';
-import { decodePngQrBuffer } from './qrServer.ts';
+import { decodeQrImageBuffer } from './qrServer.ts';
 import { getStore } from './store.ts';
 
 interface AuthedRequest extends Request {
@@ -40,11 +40,8 @@ interface AuthedRequest extends Request {
 const limiter = new RateLimiter();
 
 function getClientIp(req: Request): string {
-  const fwd = req.headers['x-forwarded-for'];
-  if (typeof fwd === 'string' && fwd.length > 0) {
-    return fwd.split(',')[0].trim();
-  }
-  return req.socket.remoteAddress || 'unknown';
+  // req.ip honours Express "trust proxy"; raw X-Forwarded-For can be spoofed by clients
+  return req.ip || req.socket.remoteAddress || 'unknown';
 }
 
 function getBearerToken(req: Request): string | null {
@@ -117,6 +114,16 @@ export function createApiRouter() {
   };
 
   // --- Public Routes ---
+  router.get('/health', async (_req, res) => {
+    try {
+      await getStore().getModeInfo();
+      res.json({ status: 'ok' });
+    } catch (err) {
+      console.error('Health check failed:', err);
+      res.status(503).json({ status: 'unavailable' });
+    }
+  });
+
   router.get('/public/bootstrap-status', async (_req, res) => {
     try {
       const info = await getStore().getModeInfo();
@@ -529,10 +536,6 @@ export function createApiRouter() {
   router.post('/driver/qr-upload', requireAuth, requireDriver, async (req: AuthedRequest, res) => {
     try {
       const dataUrl = String(req.body?.dataUrl || '');
-      const clientDecodedPayload =
-        typeof req.body?.clientDecodedPayload === 'string'
-          ? req.body.clientDecodedPayload.trim()
-          : null;
 
       const match = dataUrl.match(/^data:(image\/png|image\/jpeg);base64,([A-Za-z0-9+/=]+)$/);
       if (!match) {
@@ -565,19 +568,10 @@ export function createApiRouter() {
         });
       }
 
-      let verifiedPayload = clientDecodedPayload;
-      let qrScanVerified = Boolean(clientDecodedPayload);
-
-      // Independent server-side PNG decoding so client input is verified
-      if (actualMime === 'image/png') {
-        const serverDecoded = decodePngQrBuffer(buf);
-        if (serverDecoded.decoded && serverDecoded.payload) {
-          verifiedPayload = serverDecoded.payload;
-          qrScanVerified = true;
-        } else if (!clientDecodedPayload) {
-          qrScanVerified = false;
-        }
-      }
+      // Only the server's own decoding is trusted; client-supplied content is ignored
+      const serverDecoded = decodeQrImageBuffer(buf, actualMime);
+      const verifiedPayload = serverDecoded.payload;
+      const qrScanVerified = serverDecoded.decoded;
 
       if (!qrScanVerified || !verifiedPayload) {
         return res.status(400).json({

@@ -38,6 +38,4 @@ npm run build
 ```
 
 ## استقرار تولیدی
-1. ساخت بیلد کلاینت با `npm run build`.
-2. اجرای سرور با `npm start` (`tsx server.ts`) روی پورت `3000` (یا `PORT`).
-3. برای پشتیبان‌گیری از Neon PostgreSQL از `pg_dump` یا Snapshotهای خودکار Neon Console استفاده کنید.
+راهنمای کامل در [DEPLOY.md](DEPLOY.md) آمده است.

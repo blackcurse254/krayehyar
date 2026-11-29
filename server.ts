@@ -3,10 +3,29 @@ import express from 'express';
 import path from 'node:path';
 import * as dotenv from 'dotenv';
 import { createApiRouter } from './src/server/app.ts';
+import { getStore } from './src/server/store.ts';
 
 dotenv.config();
 
+function assertProductionConfig() {
+  if (process.env.NODE_ENV !== 'production') return;
+  const problems: string[] = [];
+  if (!process.env.DATABASE_URL?.trim()) problems.push('DATABASE_URL is required');
+  if ((process.env.SESSION_SECRET?.trim().length || 0) < 32) {
+    problems.push('SESSION_SECRET is required (at least 32 characters)');
+  }
+  const passcode = process.env.ADMIN_BOOTSTRAP_PASSCODE?.trim();
+  if (passcode && passcode.length < 16) {
+    problems.push('ADMIN_BOOTSTRAP_PASSCODE must be at least 16 characters');
+  }
+  if (problems.length > 0) throw new Error(`Invalid configuration: ${problems.join('; ')}`);
+}
+
 async function startServer() {
+  assertProductionConfig();
+  // Connect and create missing tables before accepting traffic
+  if (process.env.DATABASE_URL?.trim()) await getStore().getModeInfo();
+
   const app = express();
   const httpServer = http.createServer(app);
   const PORT = Number(process.env.PORT || 3000);
@@ -56,6 +75,11 @@ async function startServer() {
     });
     app.use(vite.middlewares);
   }
+
+  process.on('SIGTERM', () => {
+    httpServer.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 5000).unref();
+  });
 
   httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`KerayehYar server listening on http://localhost:${PORT}`);
