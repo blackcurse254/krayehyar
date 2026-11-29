@@ -72,7 +72,6 @@ export function QrCardPreview({
   subtitle,
   plateNumber,
   theme,
-  qrImageSrc,
   samplePayload,
 }: QrCardPreviewProps) {
   const [fallbackQrUrl, setFallbackQrUrl] = useState<string>('');
