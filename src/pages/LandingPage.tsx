@@ -113,7 +113,7 @@ export function LandingPage({ cities, settings, onNavigate }: LandingPageProps) 
       ) : null}
 
       {/* Section 2: Hero */}
-      <section className="bg-white border-b border-slate-200">
+      <section className="bg-gradient-to-br from-white via-amber-50/60 to-slate-50 border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 items-stretch">
           <div className="lg:col-span-6 flex flex-col justify-center space-y-5 sm:space-y-6">
             <div className="text-xs sm:text-sm font-semibold text-amber-700">
@@ -154,7 +154,7 @@ export function LandingPage({ cities, settings, onNavigate }: LandingPageProps) 
           </div>
 
           <div className="lg:col-span-6">
-            <div className="h-full min-h-[280px] lg:min-h-[420px] rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 relative">
+            <div className="h-full min-h-[280px] lg:min-h-[420px] rounded-3xl overflow-hidden border border-slate-200 bg-slate-900 relative shadow-2xl shadow-slate-900/15">
               <img
                 src="/src/assets/images/hero_taxi_interior_1795922960168.jpg"
                 alt="نصب کارت پرداخت مستقیم کرایه‌چی روی پشت‌سری صندلی تاکسی"
@@ -184,7 +184,7 @@ export function LandingPage({ cities, settings, onNavigate }: LandingPageProps) 
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="md:col-span-2 rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+          <div className="md:col-span-2 rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-lg shadow-slate-900/5">
             <div className="w-11 h-11 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
               <Wallet className="w-6 h-6" />
             </div>
@@ -210,7 +210,7 @@ export function LandingPage({ cities, settings, onNavigate }: LandingPageProps) 
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-6 space-y-4">
+          <div className="rounded-3xl bg-white border border-slate-200 p-4 sm:p-6 space-y-4 shadow-lg shadow-slate-900/5">
             <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-900 flex items-center justify-center">
               <ShieldCheck className="w-5 h-5" />
             </div>
