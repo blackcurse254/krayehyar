@@ -22,7 +22,7 @@ export function GuidePage({ onNavigate }: { onNavigate: (r: AppRoute) => void })
       </div>
 
       <div className="space-y-6">
-        <section className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+        <section className="rounded-3xl bg-white border border-slate-200 p-6 space-y-3 shadow-sm shadow-slate-900/5">
           <h2 className="text-lg font-bold text-slate-950">۱. تهیه لینک و تصویر QR بانکی</h2>
           <ul className="list-disc pr-5 space-y-2 text-sm text-slate-700 leading-relaxed">
             <li>از اپلیکیشن بانکی یا پرداخت‌یار شخصی خود (که حساب آن متعلق به خودتان است) کد QR یا لینک پرداخت اختصاصی را دریافت کنید.</li>
@@ -31,7 +31,7 @@ export function GuidePage({ onNavigate }: { onNavigate: (r: AppRoute) => void })
           </ul>
         </section>
 
-        <section className="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+        <section className="rounded-3xl bg-white border border-slate-200 p-6 space-y-3 shadow-sm shadow-slate-900/5">
           <h2 className="text-lg font-bold text-slate-950">۲. استانداردهای چاپ و لمینت داخل خودرو</h2>
           <ul className="list-disc pr-5 space-y-2 text-sm text-slate-700 leading-relaxed">
             <li>برای چاپ روی پشت‌سری صندلی جلو یا داشبورد، فایل <strong>PDF استاندارد A6 (۱۰۵×۱۴۸ میلی‌متر)</strong> را روی کاغذ گلاسه ۲۵۰ تا ۳۰۰ گرم چاپ کنید.</li>
